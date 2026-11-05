@@ -1,1 +1,59 @@
-# Tp-Desarrollo-de-software-
+# Capit@l Humano — Evaluación de Perfiles (TP Desarrollo de Software 2026)
+
+Monorepo:
+
+```
+/api        Spring Boot 3 (Java 21, Maven) — lógica de negocio + DAO + API REST
+/frontend   Next.js (TypeScript) — interfaz web
+/db         schema.sql (tablas) + seed.sql (datos de prueba)
+/docs       contrato de API, diagramas de Diseño de Sistemas
+```
+
+## Requisitos
+Java 21 · Maven 3.9+ · Node 20+ · Docker (para PostgreSQL)
+
+## Puesta en marcha
+
+```bash
+# 1) Base de datos (crea tablas y carga el seed la primera vez)
+docker compose up -d
+
+# 2) Backend  → http://localhost:8080  (Swagger: /swagger-ui.html)
+cd api && mvn spring-boot:run
+
+# 3) Frontend → http://localhost:3000  (ver frontend/SETUP.md la primera vez)
+cd frontend && npm install && npm run dev
+```
+
+Reiniciar la BD desde cero (re-ejecuta schema y seed):
+```bash
+docker compose down -v && docker compose up -d
+```
+
+Usuario de prueba: `ADMIN` / `admin123`
+
+## Tests y cobertura
+```bash
+cd api && mvn test        # reporte JaCoCo en api/target/site/jacoco/index.html
+```
+
+## Arquitectura (capas)
+`Controller (REST)` → `Service (lógica de negocio)` → `Dao (interfaz)` → `DaoJpa`.
+El servicio nunca conoce JPA; el controller nunca contiene lógica. Un paquete por módulo
+(`auth`, `catalogo`, `pregunta`, `puesto`, `evaluacion`, `cuestionario`).
+
+## Reglas de trabajo
+- Ramas: `main` (entrega) ← `develop` ← `feature/cuXX-descripcion`.
+- Commits: Conventional Commits (`feat(pregunta): alta de pregunta con ponderaciones`).
+- PR obligatorio a `develop`, revisado por otra persona.
+- Cambios al esquema: se editan en `db/schema.sql` por PR y se avisa al grupo.
+- Cada integrante agrega sus datos de prueba en `db/seed.sql` (sección propia, comentada con su módulo).
+
+## Responsables
+| Área | Integrante |
+|---|---|
+| 1. Arquitectura, BD y Auth | _completar_ |
+| 2. Catálogo (opciones, competencias, factores) | _completar_ |
+| 3. Banco de preguntas + IA | _completar_ |
+| 4. Puestos, candidatos y evaluación | _completar_ |
+| 5. Cuestionario y orden de mérito | _completar_ |
