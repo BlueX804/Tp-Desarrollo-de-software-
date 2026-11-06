@@ -10,7 +10,7 @@ Monorepo:
 ```
 
 ## Requisitos
-Java 21 · Maven 3.9+ · Node 20+ · Docker (para PostgreSQL)
+Java 21 · Maven 3.9+ · Node 20+ · Docker (para PostgreSQL) o H2
 
 ## Puesta en marcha
 
