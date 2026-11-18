@@ -11,7 +11,12 @@ endpoints de sus CUs (método + URL + DTO) apenas los defina.
 - Filtros por query string: `GET /api/preguntas?idCompetencia=1&nombre=lider`.
 - JSON en camelCase. Fechas en ISO-8601: `2026-11-18`, `2026-11-18T10:30:00`.
 - Los DTOs son los del diagrama de clases (`AltaPuestoDTO`, `PreguntaResumenDTO`, ...).
-- Autenticación: _a definir por el integrante 1 (CU 01)_.
+- Autenticación: Spring Security con sesión (cookie `JSESSIONID`).
+  - `POST /api/auth/login` con `{ "usuario": "ADMIN", "contrasenia": "admin123" }` → 200 `{ "usuario": "ADMIN" }` o 401.
+  - `GET /api/auth/yo` → usuario logueado · `POST /api/auth/logout` → 204.
+  - Todo `/api/**` requiere rol CONSULTOR; sin sesión responde 401.
+  - El frontend hace los `fetch` con `credentials: "include"` (CORS habilitado para `localhost:3000`).
+  - Pendiente: login del candidato con clave de acceso (rol CANDIDATO).
 
 ## Errores
 

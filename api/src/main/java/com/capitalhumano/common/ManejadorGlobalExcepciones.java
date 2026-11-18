@@ -2,6 +2,7 @@ package com.capitalhumano.common;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -21,6 +22,12 @@ public class ManejadorGlobalExcepciones {
                 .toList();
         return ResponseEntity.badRequest()
                 .body(new ErrorDTO("VALIDACION", "Datos inválidos", detalles));
+    }
+
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ErrorDTO> autenticacion(AuthenticationException e) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(new ErrorDTO("CREDENCIALES_INVALIDAS", "Usuario o contraseña incorrectos"));
     }
 
     @ExceptionHandler(Exception.class)
