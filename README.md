@@ -6,7 +6,7 @@ Monorepo:
 /api        Spring Boot 3 (Java 21, Maven) — lógica de negocio + DAO + API REST
 /frontend   Next.js (TypeScript) — interfaz web
 /db         schema.sql (tablas) + seed.sql (datos de prueba)
-/docs       contrato de API, diagramas de Diseño de Sistemas
+/docs       contrato de API (docs/api.md), diagramas de Diseño de Sistemas
 ```
 
 ## Requisitos
@@ -44,7 +44,9 @@ El servicio nunca conoce JPA; el controller nunca contiene lógica. Un paquete p
 
 ## Reglas de trabajo
 - Ramas: `main` (entrega) ← `develop` ← `feature/cuXX-descripcion`.
-- Commits: Conventional Commits (`feat(pregunta): alta de pregunta con ponderaciones`).
+- Commits: Conventional Commits `tipo(módulo): descripción`, con tipo `feat`, `fix`, `test`, `docs`,
+  `refactor` o `chore` (ej: `feat(pregunta): alta de pregunta con ponderaciones`).
+- No se hacen commits directos a `main` ni a `develop`; todo entra por PR.
 - PR obligatorio a `develop`, revisado por otra persona.
 - Cambios al esquema: se editan en `db/schema.sql` por PR y se avisa al grupo.
 - Cada integrante agrega sus datos de prueba en `db/seed.sql` (sección propia, comentada con su módulo).
