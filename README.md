@@ -1,5 +1,8 @@
 # Capit@l Humano — Evaluación de Perfiles (TP Desarrollo de Software 2026)
 
+> **¿Recién llegás?** Leé [docs/GUIA-GIT.md](docs/GUIA-GIT.md) (cómo usar el repo) y
+> [docs/GUIA-PROYECTO.md](docs/GUIA-PROYECTO.md) (qué está hecho y cómo implementar tu parte).
+
 Monorepo:
 
 ```
