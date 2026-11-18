@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/capital_humano
+    username: capital
+    password: capital
+  jpa:
+    hibernate:
+      ddl-auto: validate   # el esquema lo define db/schema.sql
+    open-in-view: false
+server:
+  port: 8080

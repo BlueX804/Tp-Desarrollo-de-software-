@@ -1,0 +1,1 @@
+-- Esquema de la BD: se define en conjunto en el Paso 0 (modelo de datos).
