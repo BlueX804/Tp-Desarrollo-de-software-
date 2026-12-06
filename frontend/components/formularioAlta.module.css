@@ -57,6 +57,19 @@
   padding-left: 1.25rem;
 }
 
+/* Información de apoyo (por ejemplo, los factores actuales de una competencia). */
+.ayuda {
+  border: 1px solid #90a4ae;
+  background: #f4f7f9;
+  padding: 0.75rem 1rem;
+  border-radius: 4px;
+}
+
+.ayuda ol,
+.ayuda p {
+  margin: 0.25rem 0 0;
+}
+
 .exito {
   border: 1px solid #2e7d32;
   background: #edf7ed;
