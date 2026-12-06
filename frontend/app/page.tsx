@@ -1,3 +1,8 @@
 export default function Home() {
-  return <main>Capit@l Humano — Evaluación de Perfiles</main>;
+  return (
+    <main>
+      <h1>Capit@l Humano ? Evaluaci?n de Perfiles</h1>
+      <a href="/candidatos/importar">Importar candidatos desde CSV</a>
+    </main>
+  );
 }

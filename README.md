@@ -40,6 +40,17 @@ Usuario de prueba: `ADMIN` / `admin123`
 cd api && mvn test        # reporte JaCoCo en api/target/site/jacoco/index.html
 ```
 
+## Importar candidatos (CU 06)
+
+La importaci?n es parcial: guarda las filas v?lidas y devuelve el conteo y el motivo de rechazo por fila. Los endpoints requieren sesi?n de consultor.
+
+```bash
+curl -c cookies.txt -H "Content-Type: application/json" -d '{"usuario":"ADMIN","contrasenia":"admin123"}' http://localhost:8080/api/auth/login
+curl -b cookies.txt -F "archivo=@db/candidatos_ejemplo.csv" http://localhost:8080/api/candidatos/importar
+```
+
+La pantalla est? en http://localhost:3000/candidatos/importar.
+
 ## Arquitectura (capas)
 `Controller (REST)` → `Service (lógica de negocio)` → `Dao (interfaz)` → `DaoJpa`.
 El servicio nunca conoce JPA; el controller nunca contiene lógica. Un paquete por módulo

@@ -47,3 +47,13 @@ El `ManejadorGlobalExcepciones` lo convierte al formato de arriba.
 | 3 | 20–23 Preguntas | _completar_ |
 | 4 | 24, 29 Opciones, 06 Importar candidatos | _completar_ |
 | 5 | 25 Evaluar candidatos, 26 Completar cuestionario | _completar_ |
+
+## Candidatos (CU 06)
+
+`POST /api/candidatos/importar` recibe `multipart/form-data` con el campo `archivo` (CSV UTF-8).
+Las columnas son `nroCandidato,tipoDocumento,nroDocumento,nombre,apellido,fechaNacimiento,genero,email,escolaridad,nacionalidad`; las fechas usan `yyyy-MM-dd`.
+La respuesta HTTP 200 contiene `cantidadImportados` y `filasRechazadas`, cada una con `fila` y `motivo`. La importaci?n es parcial: guarda las filas v?lidas y devuelve los rechazos.
+
+`GET /api/candidatos` acepta los filtros opcionales `nombre`, `apellido` y `nroCandidato`, adem?s de los par?metros de paginaci?n de Spring (`page`, `size`, `sort`).
+
+Ambos endpoints requieren una sesi?n de consultor, conforme a la regla global `/api/**`. El frontend env?a la cookie de sesi?n.

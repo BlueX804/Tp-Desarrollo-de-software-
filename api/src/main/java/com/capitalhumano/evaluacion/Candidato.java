@@ -23,16 +23,16 @@ public class Candidato {
     private Long nroCandidato;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tipo_documento", nullable = false)
+    @Column(name = "tipo_documento", nullable = false, length = 5)
     private TipoDocumento tipoDocumento;
 
-    @Column(name = "nro_documento", nullable = false)
+    @Column(name = "nro_documento", nullable = false, length = 20)
     private String nroDocumento;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     private String nombre;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     private String apellido;
 
     @Column(name = "fecha_nacimiento")
@@ -41,9 +41,12 @@ public class Candidato {
     @Enumerated(EnumType.STRING)
     private Genero genero;
 
+    @Column(length = 150)
     private String email;
 
+    @Column(length = 100)
     private String escolaridad;
 
+    @Column(length = 100)
     private String nacionalidad;
 }
