@@ -131,3 +131,57 @@ export async function descargarExcelEvaluacion(idEvaluacion: number): Promise<vo
   a.remove();
   window.URL.revokeObjectURL(url);
 }
+
+export interface OpcionCuestionarioDTO {
+  idItemOpcion: number;
+  texto: string;
+  ordenVisualizacion: number;
+  respondido: boolean;
+}
+
+export interface PreguntaCuestionarioDTO {
+  idItemPregunta: number;
+  texto: string;
+  descripcion?: string;
+  tipo: 'OPCION_UNICA' | 'OPCION_MULTIPLE' | string;
+  ordenVisualizacion: number;
+  opciones: OpcionCuestionarioDTO[];
+}
+
+export interface BloqueCuestionarioDTO {
+  idCuestionario: number;
+  nroBloque: number;
+  totalBloques: number;
+  fechaHoraInicio?: string;
+  duracionEnMinutos?: number;
+  preguntas: PreguntaCuestionarioDTO[];
+}
+
+export interface EstadoIngresoCuestionarioDTO {
+  idCuestionario: number;
+  estado: 'ACTIVO' | 'EN_PROCESO' | 'COMPLETADO' | 'INCOMPLETO' | string;
+  nombreCandidato: string;
+  puesto: string;
+  empresa: string;
+  instrucciones?: string;
+  duracionEnMinutos?: number;
+  bloqueActual?: BloqueCuestionarioDTO;
+}
+
+export interface FactorResultadoDTO {
+  factor: string;
+  puntaje: number | null;
+}
+
+export interface CompetenciaResultadoDTO {
+  competencia: string;
+  puntaje: number | null;
+  factores: FactorResultadoDTO[];
+}
+
+export interface ResultadoCuestionarioDTO {
+  idCuestionario: number;
+  estado: string;
+  puntajeTotal: number | null;
+  competencias: CompetenciaResultadoDTO[];
+}
