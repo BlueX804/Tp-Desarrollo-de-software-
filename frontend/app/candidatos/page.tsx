@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import BarraSuperior from "../../components/BarraSuperior";
+import MenuPrincipal from "../../components/MenuPrincipal";
 
 type Candidato = {
   id: number;
@@ -60,20 +61,7 @@ export default function CandidatosPage() {
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <Link className={styles.brand} href="/" aria-label="Capit@l Humano, inicio">
-          <span className={styles.brandMark}>CH</span>
-          <span><strong>Capit@l Humano</strong><small>Gestión de evaluaciones</small></span>
-        </Link>
-        <div className={styles.navCaption}>MENÚ PRINCIPAL</div>
-        <nav className={styles.navigation} aria-label="Navegación principal">
-          <Link href="/" className={styles.navItem}><span className={styles.navIcon}>⌂</span>Inicio</Link>
-          <a href="/candidatos" aria-current="page" className={`${styles.navItem} ${styles.navActive}`}><span className={styles.navIcon}>♙</span>Ver candidatos</a>
-          <a href="/candidatos/importar" className={styles.navItem}><span className={styles.navIcon}>↑</span>Importar CSV</a>
-          <Link href="/" className={styles.navItem}><span className={styles.navIcon}>▤</span>Evaluaciones</Link>
-        </nav>
-        <div className={styles.sidebarFoot}>Sistema de evaluación de perfiles</div>
-      </aside>
+      <MenuPrincipal activePath="/candidatos" />
 
       <main className={styles.main}>
         <BarraSuperior pagina="Candidatos" />
@@ -81,7 +69,7 @@ export default function CandidatosPage() {
         <div className={styles.content}>
           <div className={styles.heading}>
             <div><p className={styles.eyebrow}>GESTIÓN DE CANDIDATOS</p><h1>Candidatos registrados</h1><p className={styles.subtitle}>Consultá los datos de las personas cargadas en el sistema.</p></div>
-            <a href="/candidatos/importar" className={styles.primaryButton}>+ Importar candidatos</a>
+            <Link href="/candidatos/importar" className={styles.primaryButton}>+ Importar candidatos</Link>
           </div>
 
           <section className={styles.panel} aria-labelledby="list-title">

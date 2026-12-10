@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import estilos from "@/components/formularioAlta.module.css";
 import { emitirAlertaSonora } from "@/lib/alertaSonora";
 import { ApiError, apiPost } from "@/lib/http";
+import BarraSuperior from "@/components/BarraSuperior";
+import MenuPrincipal from "@/components/MenuPrincipal";
 
 const VACIO = { codigo: "", nombre: "", descripcion: "", tipo: "" };
 
@@ -16,6 +18,18 @@ const ETIQUETAS = {
   descripcion: "Descripción",
   tipo: "Tipo",
 };
+
+function MarcoAplicacion({ children }) {
+  return (
+    <div className={estilos.appShell}>
+      <MenuPrincipal activePath="/competencias/nueva" />
+      <main className={estilos.appMain}>
+        <BarraSuperior pagina="Dar de alta competencia" />
+        {children}
+      </main>
+    </div>
+  );
+}
 
 /** Flujo 2.A: arma la lista con TODAS las omisiones, no sólo la primera. */
 function buscarOmisiones(datos) {
@@ -106,104 +120,108 @@ export default function AltaCompetenciaPage() {
 
   if (creada) {
     return (
-      <main className={estilos.contenedor}>
-        <h1>Alta de Competencia</h1>
-        <div className={estilos.exito} role="status">
-          <p>
-            La competencia {creada.nombre} se ha creado correctamente ¿Desea cargar otra?
-          </p>
-          <div className={estilos.botones}>
-            <button type="button" className={estilos.principal} onClick={cargarOtra} autoFocus>
-              SI
-            </button>
-            <button type="button" onClick={salir}>
-              NO
-            </button>
+      <MarcoAplicacion>
+        <section className={estilos.contenedor}>
+          <h1>Alta de Competencia</h1>
+          <div className={estilos.exito} role="status">
+            <p>
+              La competencia {creada.nombre} se ha creado correctamente ¿Desea cargar otra?
+            </p>
+            <div className={estilos.botones}>
+              <button type="button" className={estilos.principal} onClick={cargarOtra} autoFocus>
+                SI
+              </button>
+              <button type="button" onClick={salir}>
+                NO
+              </button>
+            </div>
           </div>
-        </div>
-      </main>
+        </section>
+      </MarcoAplicacion>
     );
   }
 
   const esInvalido = (campo) => invalidos.includes(campo);
 
   return (
-    <main className={estilos.contenedor}>
-      <h1>Alta de Competencia</h1>
-      <form className={estilos.formulario} onSubmit={aceptar} noValidate>
-        <div className={estilos.campo}>
-          <label htmlFor="codigo">Código</label>
-          <input
-            id="codigo"
-            name="codigo"
-            ref={codigoRef}
-            value={datos.codigo}
-            onChange={cambiar}
-            maxLength={20}
-            autoFocus
-            aria-invalid={esInvalido("codigo")}
-          />
-        </div>
-
-        <div className={estilos.campo}>
-          <label htmlFor="nombre">Nombre</label>
-          <input
-            id="nombre"
-            name="nombre"
-            value={datos.nombre}
-            onChange={cambiar}
-            maxLength={100}
-            aria-invalid={esInvalido("nombre")}
-          />
-        </div>
-
-        <div className={estilos.campo}>
-          <label htmlFor="descripcion">Descripción</label>
-          <textarea
-            id="descripcion"
-            name="descripcion"
-            value={datos.descripcion}
-            onChange={cambiar}
-            maxLength={500}
-            aria-invalid={esInvalido("descripcion")}
-          />
-        </div>
-
-        <div className={estilos.campo}>
-          <label htmlFor="tipo">Tipo</label>
-          <select
-            id="tipo"
-            name="tipo"
-            value={datos.tipo}
-            onChange={cambiar}
-            aria-invalid={esInvalido("tipo")}
-          >
-            <option value="">— Seleccionar —</option>
-            <option value="TECNICA">TÉCNICA</option>
-            <option value="ACTITUDINAL">ACTITUDINAL</option>
-          </select>
-        </div>
-
-        {errores.length > 0 && (
-          <div className={estilos.errores} role="alert">
-            <strong>No se pudo crear la competencia:</strong>
-            <ul>
-              {errores.map((m) => (
-                <li key={m}>{m}</li>
-              ))}
-            </ul>
+    <MarcoAplicacion>
+      <section className={estilos.contenedor}>
+        <h1>Alta de Competencia</h1>
+        <form className={estilos.formulario} onSubmit={aceptar} noValidate>
+          <div className={estilos.campo}>
+            <label htmlFor="codigo">Código</label>
+            <input
+              id="codigo"
+              name="codigo"
+              ref={codigoRef}
+              value={datos.codigo}
+              onChange={cambiar}
+              maxLength={20}
+              autoFocus
+              aria-invalid={esInvalido("codigo")}
+            />
           </div>
-        )}
 
-        <div className={estilos.botones}>
-          <button type="button" onClick={salir}>
-            Cancelar
-          </button>
-          <button type="submit" disabled={enviando}>
-            Aceptar
-          </button>
-        </div>
-      </form>
-    </main>
+          <div className={estilos.campo}>
+            <label htmlFor="nombre">Nombre</label>
+            <input
+              id="nombre"
+              name="nombre"
+              value={datos.nombre}
+              onChange={cambiar}
+              maxLength={100}
+              aria-invalid={esInvalido("nombre")}
+            />
+          </div>
+
+          <div className={estilos.campo}>
+            <label htmlFor="descripcion">Descripción</label>
+            <textarea
+              id="descripcion"
+              name="descripcion"
+              value={datos.descripcion}
+              onChange={cambiar}
+              maxLength={500}
+              aria-invalid={esInvalido("descripcion")}
+            />
+          </div>
+
+          <div className={estilos.campo}>
+            <label htmlFor="tipo">Tipo</label>
+            <select
+              id="tipo"
+              name="tipo"
+              value={datos.tipo}
+              onChange={cambiar}
+              aria-invalid={esInvalido("tipo")}
+            >
+              <option value="">— Seleccionar —</option>
+              <option value="TECNICA">TÉCNICA</option>
+              <option value="ACTITUDINAL">ACTITUDINAL</option>
+            </select>
+          </div>
+
+          {errores.length > 0 && (
+            <div className={estilos.errores} role="alert">
+              <strong>No se pudo crear la competencia:</strong>
+              <ul>
+                {errores.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <div className={estilos.botones}>
+            <button type="button" onClick={salir}>
+              Cancelar
+            </button>
+            <button type="submit" disabled={enviando}>
+              Aceptar
+            </button>
+          </div>
+        </form>
+      </section>
+    </MarcoAplicacion>
   );
 }

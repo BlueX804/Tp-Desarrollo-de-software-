@@ -4,6 +4,7 @@ import { ChangeEvent, DragEvent, FormEvent, useEffect, useRef, useState } from "
 import Link from "next/link";
 import styles from "./page.module.css";
 import BarraSuperior from "../../../components/BarraSuperior";
+import MenuPrincipal from "../../../components/MenuPrincipal";
 
 type FilaRechazada = { fila: number; motivo: string };
 type ResumenImportacion = {
@@ -263,24 +264,7 @@ export default function ImportarCandidatosPage() {
 
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <Link className={styles.brand} href="/" aria-label="Capit@l Humano, inicio">
-          <span className={styles.brandMark}>CH</span>
-          <span><strong>Capit@l Humano</strong><small>Gestión de evaluaciones</small></span>
-        </Link>
-        <div className={styles.navCaption}>MENÚ PRINCIPAL</div>
-        <nav className={styles.navigation} aria-label="Navegación principal">
-          <Link href="/" className={styles.navItem}><span className={styles.navIcon}>⌂</span>Inicio</Link>
-          <Link href="/candidatos" className={styles.navItem}>
-            <span className={styles.navIcon}>♙</span>Ver candidatos
-          </Link>
-          <Link href="/candidatos/importar" aria-current="page" className={`${styles.navItem} ${styles.navActive}`}>
-            <span className={styles.navIcon}>↑</span>Importar CSV
-          </Link>
-          <Link href="/" className={styles.navItem}><span className={styles.navIcon}>▤</span>Evaluaciones</Link>
-        </nav>
-        <div className={styles.sidebarFoot}>Sistema de evaluación de perfiles</div>
-      </aside>
+      <MenuPrincipal activePath="/candidatos/importar" />
 
       <main className={styles.main}>
         <BarraSuperior pagina="Candidatos" />

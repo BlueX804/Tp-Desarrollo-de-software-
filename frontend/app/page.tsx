@@ -1,23 +1,22 @@
 import styles from "./page.module.css";
 import Link from "next/link";
 import BarraSuperior from "../components/BarraSuperior";
+import MenuPrincipal from "../components/MenuPrincipal";
+
+function TarjetaAcceso({ href, icono, titulo, descripcion }: { href: string; icono: string; titulo: string; descripcion: string }) {
+  return (
+    <Link className={styles.actionCard} href={href}>
+      <span className={styles.actionIcon}>{icono}</span>
+      <span className={styles.actionCopy}><strong>{titulo}</strong><small>{descripcion}</small></span>
+      <span className={styles.actionArrow} aria-hidden="true">→</span>
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
     <div className={styles.shell}>
-      <aside className={styles.sidebar}>
-        <Link className={styles.brand} href="/" aria-label="Capit@l Humano, inicio">
-          <span className={styles.brandMark}>CH</span>
-          <span><strong>Capit@l Humano</strong><small>Gestión de evaluaciones</small></span>
-        </Link>
-        <div className={styles.navCaption}>MENÚ PRINCIPAL</div>
-        <nav className={styles.navigation} aria-label="Navegación principal">
-          <Link href="/" aria-current="page" className={`${styles.navItem} ${styles.navActive}`}><span className={styles.navIcon}>⌂</span>Inicio</Link>
-          <a href="/candidatos" className={styles.navItem}><span className={styles.navIcon}>♙</span>Candidatos</a>
-          <Link href="/" className={styles.navItem}><span className={styles.navIcon}>▤</span>Evaluaciones</Link>
-        </nav>
-        <div className={styles.sidebarFoot}>Sistema de evaluación de perfiles</div>
-      </aside>
+      <MenuPrincipal activePath="/" />
 
       <main className={styles.main}>
         <BarraSuperior pagina="Inicio" />
@@ -27,25 +26,37 @@ export default function Home() {
           <h1>Bienvenido a Capit@l Humano</h1>
           <p className={styles.intro}>Administrá candidatos y procesos de evaluación desde un mismo lugar.</p>
 
-          <section className={styles.section} aria-labelledby="candidates-title">
+          <section className={styles.section} aria-labelledby="evaluations-title">
             <div className={styles.sectionHeading}>
-              <div><h2 id="candidates-title">Candidatos</h2><p>Incorporá personas al sistema para que puedan participar de las evaluaciones.</p></div>
+              <div><h2 id="evaluations-title">Evaluaciones</h2><p>Administrá candidatos y recorridos de evaluación.</p></div>
             </div>
-            <a className={styles.actionCard} href="/candidatos/importar">
-              <span className={styles.actionIcon}>↑</span>
-              <span className={styles.actionCopy}><strong>Importar candidatos</strong><small>Cargá un archivo CSV y revisá el resultado de cada fila.</small></span>
-              <span className={styles.actionArrow}>→</span>
-            </a>
-            <a className={styles.actionCard} href="/candidatos">
-              <span className={styles.actionIcon}>☷</span>
-              <span className={styles.actionCopy}><strong>Ver candidatos</strong><small>Consultá la ficha y los datos de cada candidato registrado.</small></span>
-              <span className={styles.actionArrow}>→</span>
-            </a>
-            <a className={styles.actionCard} href="/preguntas/opciones">
-              <span className={styles.actionIcon}>☷</span>
-              <span className={styles.actionCopy}><strong>Administrar opciones de respuesta</strong><small>Consultá y agregá opciones para una pregunta activa.</small></span>
-              <span className={styles.actionArrow}>→</span>
-            </a>
+            <TarjetaAcceso href="/candidatos" icono="♙" titulo="Ver candidatos" descripcion="Consultá las fichas registradas." />
+            <TarjetaAcceso href="/candidatos/importar" icono="↑" titulo="Importar candidatos" descripcion="Cargá archivos CSV para incorporar candidatos." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu025" icono="◷" titulo="Evaluar a un candidato" descripcion="Prepará una evaluación para un puesto." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu026" icono="▤" titulo="Completar cuestionario" descripcion="Vista prevista para el cuestionario del candidato." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu032" icono="✓" titulo="Finalizar cuestionarios" descripcion="Consultá el flujo previsto para finalizar cuestionarios." />
+          </section>
+
+          <section className={styles.section} aria-labelledby="reports-title">
+            <div className={styles.sectionHeading}>
+              <div><h2 id="reports-title">Reportes</h2><p>Accedé a resultados y comparaciones de evaluación.</p></div>
+            </div>
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu007" icono="↓" titulo="Exportar resultados" descripcion="Vista prevista de exportación de resultados." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu027" icono="▥" titulo="Reporte comparativo" descripcion="Compará los resultados por candidato y competencia." />
+            <TarjetaAcceso href="/orden-meritos" icono="☷" titulo="Orden de mérito" descripcion="Consultá la vista previa del orden de mérito." />
+          </section>
+
+          <section className={styles.section} aria-labelledby="parameters-title">
+            <div className={styles.sectionHeading}>
+              <div><h2 id="parameters-title">Parámetros del sistema</h2><p>Administrá la configuración necesaria para las evaluaciones.</p></div>
+            </div>
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu008" icono="▣" titulo="Puestos o funciones" descripcion="Buscá y administrá puestos y sus competencias." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu012" icono="◇" titulo="Competencias" descripcion="Vista prevista de gestión de competencias." />
+            <TarjetaAcceso href="/competencias/nueva" icono="+" titulo="Dar de alta competencia" descripcion="Registrá una competencia nueva." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu016" icono="◈" titulo="Factores" descripcion="Vista prevista de gestión de factores." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu020" icono="?" titulo="Preguntas" descripcion="Buscá y administrá preguntas del sistema." />
+            <TarjetaAcceso href="/preguntas/opciones" icono="☷" titulo="Opciones de respuesta" descripcion="Consultá y agregá opciones a una pregunta." />
+            <TarjetaAcceso href="/funcionalidades-en-proceso/cu033" icono="✧" titulo="Generar pregunta con IA" descripcion="Vista prevista de asistencia para crear preguntas." />
           </section>
 
           <section className={styles.infoBanner}>

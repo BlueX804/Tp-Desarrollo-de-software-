@@ -43,9 +43,9 @@ Desde la raíz:
 docker compose up -d --build
 ```
 
-`docker-compose.yml` crea la base `capital_humano` y el rol `capital` con contraseña local `capital`, publica PostgreSQL en `localhost:5433` (puerto interno 5432), y monta `db/schema.sql` y `db/seed.sql` para la inicialización del volumen nuevo `pgdata`. La API se construye con JDK 25 y expone `localhost:8080` (puerto interno 8080); se conecta al servicio `db` en el puerto interno 5432. La separación de puertos evita que PostgreSQL de Windows reciba por error conexiones de la aplicación.
+`docker-compose.yml` crea la base `capital_humano` y el rol `capital` con contraseña local `capital`, publica PostgreSQL en `localhost:5433` (puerto interno 5432), y monta `db/schema.sql` y `db/seed.sql` para la inicialización del volumen nuevo `pgdata`. El servicio `migrar-chat` aplica de forma idempotente `db/migracion_chat.sql` cuando PostgreSQL está listo y antes de iniciar la API, también cuando el volumen ya existía. La API se construye con JDK 25 y expone `localhost:8080` (puerto interno 8080); se conecta al servicio `db` en el puerto interno 5432. La separación de puertos evita que PostgreSQL de Windows reciba por error conexiones de la aplicación.
 
-El servicio solo ejecuta automáticamente los scripts al inicializar un volumen vacío. Editar `POSTGRES_PASSWORD` luego de crear el volumen no cambia la contraseña existente. `docker compose down -v` borra el volumen y sus datos; no lo uses para corregir autenticación si querés conservar la base.
+Los scripts de esquema y seed solo se ejecutan al inicializar un volumen vacío; la migración del chat se ejecuta también sobre volúmenes existentes. Editar `POSTGRES_PASSWORD` luego de crear el volumen no cambia la contraseña existente. `docker compose down -v` borra el volumen y sus datos; no lo uses para corregir autenticación si querés conservar la base.
 
 ### PostgreSQL instalado en Windows
 
@@ -106,7 +106,7 @@ cd api
 ```
 
 No guardes contraseñas personales en archivos versionados. `ddl-auto: validate` verifica el esquema, no crea las tablas; la definición vive en `db/schema.sql`.
-Si la base ya existía antes de agregar el chat, aplicá [`db/migracion_chat.sql`](../db/migracion_chat.sql) conectado a `capital_humano` antes de iniciar la API. El chat permite conversar con los demás usuarios registrados en la tabla `consultor`.
+Si usás Docker Compose, la migración del chat se aplica automáticamente. Para PostgreSQL local, aplicá [`db/migracion_chat.sql`](../db/migracion_chat.sql) conectado a `capital_humano` antes de iniciar la API. El chat permite conversar con los demás usuarios registrados en la tabla `consultor`.
 
 ### Diagnóstico de autenticación
 

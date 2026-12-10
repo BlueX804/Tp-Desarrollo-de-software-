@@ -18,6 +18,19 @@ services:
       timeout: 5s
       retries: 12
       start_period: 10s
+  migrar-chat:
+    image: postgres:16
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: capital
+      PGPASSWORD: capital
+      PGDATABASE: capital_humano
+    volumes:
+      - ./db/migracion_chat.sql:/migrations/migracion_chat.sql:ro
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/migrations/migracion_chat.sql"]
   api:
     build:
       context: ./api
@@ -25,6 +38,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrar-chat:
+        condition: service_completed_successfully
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/capital_humano
       SPRING_DATASOURCE_USERNAME: capital

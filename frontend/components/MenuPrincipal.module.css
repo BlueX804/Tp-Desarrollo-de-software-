@@ -1,0 +1,45 @@
+.sidebar { position: sticky; top: 0; z-index: 20; width: 248px; height: 100vh; flex: 0 0 248px; display: flex; flex-direction: column; padding: 24px 12px 18px; overflow-y: auto; background: #173b5e; color: #eaf1f8; box-sizing: border-box; }
+.sidebar * { box-sizing: border-box; }
+.brand { display: flex; align-items: center; gap: 11px; padding: 0 9px 24px; color: inherit; text-decoration: none; }
+.brandMark { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; border-radius: 10px; background: #27a6a1; color: #fff; font-size: 15px; font-weight: 700; letter-spacing: .03em; }
+.brand strong, .brand small { display: block; }
+.brand strong { font-size: 15px; letter-spacing: -.02em; }
+.brand small { margin-top: 4px; color: #b9cbdc; font-size: 10px; }
+.navCaption { padding: 10px 11px 9px; color: #a9bed2; font-size: 10px; font-weight: 700; letter-spacing: .11em; }
+.navigation { display: grid; align-content: start; gap: 4px; }
+.navItem, .areaSummary { min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: #d2dfeb; font: inherit; font-size: 12px; text-align: left; text-decoration: none; cursor: pointer; }
+.navItem:hover, .areaSummary:hover { background: rgb(255 255 255 / 8%); color: #fff; }
+.navActive, .areaActive { background: #24577e; color: #fff; box-shadow: inset 3px 0 #36c0ae; }
+.navIcon { width: 20px; flex: 0 0 20px; color: #bbd1e2; text-align: center; font-size: 17px; }
+.navLabel, .areaLabel { min-width: 0; flex: 1; }
+.areaGroup { min-width: 0; }
+.areaSummary { width: 100%; list-style: none; }
+.areaSummary::-webkit-details-marker { display: none; }
+.chevron { margin-left: auto; color: #a9bed2; font-size: 14px; transition: transform .15s; }
+.areaGroup[open] .chevron { transform: rotate(180deg); }
+.subNavigation { display: grid; gap: 2px; margin: 4px 0 7px 20px; padding-left: 9px; border-left: 1px solid rgb(255 255 255 / 20%); }
+.subNavItem { min-height: 30px; display: flex; align-items: center; gap: 6px; padding: 6px 7px; border-radius: 4px; color: #c6d6e4; font-size: 10px; line-height: 1.35; text-decoration: none; }
+.subNavItem:hover, .subNavItem[aria-current="page"] { background: rgb(255 255 255 / 10%); color: #fff; }
+.sidebarFoot { display: grid; gap: 13px; margin-top: auto; padding: 16px 10px 0; border-top: 1px solid rgb(255 255 255 / 14%); color: #afc2d4; font-size: 10px; line-height: 1.5; }
+.logoutLink { display: flex; align-items: center; gap: 8px; color: #d2dfeb; font-size: 11px; text-decoration: none; }
+.logoutLink:hover { color: #fff; }
+.logoutLink span { font-size: 16px; }
+@media (max-width: 850px) {
+  .sidebar { width: 220px; flex-basis: 220px; }
+  .subNavItem { font-size: 9px; }
+}
+@media (max-width: 650px) {
+  .sidebar { width: 58px; flex-basis: 58px; align-items: center; padding: 17px 7px; overflow: visible; }
+  .brand { padding: 0 0 18px; }
+  .brandMark { width: 39px; height: 39px; flex-basis: 39px; }
+  .brand > span:last-child, .navCaption, .navLabel, .areaLabel, .chevron, .sidebarFoot > span { display: none; }
+  .navigation { width: 100%; }
+  .navItem, .areaSummary { width: 42px; justify-content: center; gap: 0; padding: 0; font-size: 0; }
+  .navIcon { width: 20px; flex-basis: 20px; font-size: 18px; }
+  .areaGroup { position: relative; }
+  .subNavigation { position: absolute; top: 0; left: 49px; z-index: 30; width: 235px; max-height: min(75vh, 560px); overflow-y: auto; margin: 0; padding: 8px; border: 1px solid rgb(255 255 255 / 15%); border-radius: 6px; background: #173b5e; box-shadow: 0 10px 28px rgb(23 45 72 / 22%); }
+  .subNavItem { min-height: 34px; font-size: 10px; }
+  .sidebarFoot { width: 42px; justify-items: center; margin-top: auto; padding: 12px 0 0; }
+  .logoutLink { width: 42px; height: 38px; justify-content: center; font-size: 0; }
+  .logoutLink span { font-size: 18px; }
+}
