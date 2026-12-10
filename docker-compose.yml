@@ -7,10 +7,30 @@ services:
       POSTGRES_USER: capital
       POSTGRES_PASSWORD: capital
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U capital -d capital_humano"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+  api:
+    build:
+      context: ./api
+    container_name: capital-humano-api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/capital_humano
+      SPRING_DATASOURCE_USERNAME: capital
+      SPRING_DATASOURCE_PASSWORD: capital
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
 volumes:
   pgdata:
