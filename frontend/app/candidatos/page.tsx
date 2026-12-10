@@ -40,15 +40,31 @@ export default function CandidatosPage() {
   const [numeroPagina, setNumeroPagina] = useState(0);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [requiereInicioSesion, setRequiereInicioSesion] = useState(false);
   const [seleccionado, setSeleccionado] = useState<Candidato | null>(null);
 
   const cargarCandidatos = useCallback(async () => {
     try {
       const respuesta = await fetch(`${API_URL}/api/candidatos?page=${numeroPagina}&size=15&sort=nroCandidato,asc`, { credentials: "include" });
+      if (respuesta.status === 401) {
+        setPagina(null);
+        setError(null);
+        setRequiereInicioSesion(true);
+        return;
+      }
+      if (respuesta.status === 403) {
+        setPagina(null);
+        setRequiereInicioSesion(false);
+        setError("No tenés autorización para consultar los candidatos.");
+        return;
+      }
       if (!respuesta.ok) throw new Error(`El servidor respondió con el estado ${respuesta.status}.`);
       setPagina((await respuesta.json()) as PaginaCandidatos);
       setError(null);
+      setRequiereInicioSesion(false);
     } catch {
+      setPagina(null);
+      setRequiereInicioSesion(false);
       setError(`No se pudieron cargar los candidatos. Verificá que el backend esté iniciado en ${API_URL}.`);
     } finally {
       setCargando(false);
@@ -75,11 +91,21 @@ export default function CandidatosPage() {
           <section className={styles.panel} aria-labelledby="list-title">
             <div className={styles.panelHeading}>
               <div><h2 id="list-title">Directorio</h2><p>{pagina ? `${pagina.totalElements} candidatos registrados` : "Listado de candidatos"}</p></div>
-              <button type="button" className={styles.secondaryButton} onClick={() => { setCargando(true); void cargarCandidatos(); }} disabled={cargando}>Actualizar</button>
+              {!requiereInicioSesion && <button type="button" className={styles.secondaryButton} onClick={() => { setCargando(true); void cargarCandidatos(); }} disabled={cargando}>Actualizar</button>}
             </div>
             {error && <div className={styles.error} role="alert">{error}</div>}
             {cargando ? <div className={styles.loading}><span className={styles.spinner} />Cargando candidatos…</div> : null}
-            {!cargando && pagina && pagina.content.length === 0 && <p className={styles.empty}>Todavía no hay candidatos para mostrar.</p>}
+            {!cargando && requiereInicioSesion && (
+              <div className={styles.loginPrompt} role="status">
+                <span className={styles.loginPromptIcon} aria-hidden="true">i</span>
+                <div>
+                  <h3>No hay resultados disponibles</h3>
+                  <p>Iniciá sesión para consultar los candidatos registrados en el sistema.</p>
+                  <p>Usá la opción <strong>Mi perfil</strong> en la barra superior para iniciar sesión.</p>
+                </div>
+              </div>
+            )}
+            {!cargando && !requiereInicioSesion && pagina && pagina.content.length === 0 && <p className={styles.empty}>Todavía no hay candidatos para mostrar.</p>}
             {!cargando && pagina && pagina.content.length > 0 && (
               <>
                 <div className={styles.tableWrap}>

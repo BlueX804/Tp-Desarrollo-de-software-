@@ -54,13 +54,15 @@
 .removeFile:hover:not(:disabled) { border-color: #e6b7b3; background: #fff7f6; color: #a43631; }
 .removeFile:disabled { opacity: .5; cursor: not-allowed; }
 .fileStatus { margin: 9px 0 0; color: #367b57; font-size: 10px; }
-.fileStatusError { color: #a43631; line-height: 1.5; }
 .fileResult { display: flex; flex-wrap: wrap; gap: 9px 16px; margin-top: 10px; color: #657286; font-size: 10px; }
 .fileResult strong { color: #263950; }
 .fileResult .tableWrap { flex: 1 0 100%; }
 .previewDetails { margin-top: 10px; border-top: 1px solid #edf0f4; color: #5a6b7c; font-size: 10px; }
 .previewDetails summary { padding-top: 9px; cursor: pointer; }
 .previewDetails[open] summary { margin-bottom: 8px; }
+.rejectedDetails { flex: 1 0 100%; border-top: 1px solid #edf0f4; color: #5a6b7c; font-size: 10px; }
+.rejectedDetails summary { padding: 9px 0 0; cursor: pointer; }
+.rejectedDetails[open] summary { margin-bottom: 8px; }
 .logoutButton { display: inline-flex; align-items: center; justify-content: center; min-height: 34px; padding: 0 14px; border: 1px solid #d7e1ea; border-radius: 6px; background: #f5f8fb; color: #354b62; font-size: 11px; font-weight: 700; text-decoration: none; }
 .logoutButton:hover { border-color: #a9c3d3; background: #eaf1f6; }
 .progressRegion { margin-top: 14px; padding: 11px 12px; border: 1px solid #dcebe9; border-radius: 6px; background: #f8fcfb; }
@@ -84,8 +86,8 @@
 .privacyNote { margin: 11px 0 0; color: #929cab; font-size: 10px; line-height: 1.5; text-align: center; }
 .spinner { width: 14px; height: 14px; border: 2px solid rgb(255 255 255 / 45%); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.error { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; padding: 11px 12px; border: 1px solid #f0c9c6; border-radius: 5px; background: #fff7f6; color: #a43631; font-size: 11px; line-height: 1.45; }
-.error span { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; border: 1px solid #d98b86; border-radius: 50%; font-size: 10px; font-weight: 700; }
+.error { display: flex; align-items: flex-start; gap: 9px; margin-top: 14px; padding: 11px 12px; border: 1px solid #d5e4e9; border-radius: 5px; background: #f4f9fa; color: #45616d; font-size: 11px; line-height: 1.45; }
+.error span { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; border: 1px solid #93b4bf; border-radius: 50%; font-size: 10px; font-weight: 700; }
 .errorDismiss { flex: 0 0 auto; margin: -5px -5px -5px auto; padding: 2px 5px; border: 0; border-radius: 3px; background: transparent; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 .errorDismiss:hover { background: rgb(164 54 49 / 8%); }
 .errorDismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }

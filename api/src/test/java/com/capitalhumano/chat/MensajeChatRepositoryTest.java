@@ -7,6 +7,7 @@ import com.capitalhumano.auth.ConsultorDAO;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.jspecify.annotations.NonNull;
 
 @DataJpaTest(properties = "spring.jpa.hibernate.ddl-auto=create-drop")
 class MensajeChatRepositoryTest {
@@ -23,12 +24,12 @@ class MensajeChatRepositoryTest {
         mensajeChatRepository.saveAndFlush(new MensajeChat(emisor, receptor, "Hola"));
 
         assertThat(consultorDAO.findByIdNotOrderByNombreUsuarioAsc(emisor.getId()))
-                .extracting(Consultor::getNombreUsuario)
+                .extracting((@NonNull Consultor consultor) -> consultor.getNombreUsuario())
                 .containsExactly("EQUIPO");
         assertThat(mensajeChatRepository.countByReceptor_IdAndEmisor_IdAndLeidoFalse(
                 receptor.getId(), emisor.getId())).isEqualTo(1);
         assertThat(mensajeChatRepository.buscarConversacion(emisor.getId(), receptor.getId()))
-                .extracting(MensajeChat::getContenido)
+                .extracting((@NonNull MensajeChat mensaje) -> mensaje.getContenido())
                 .containsExactly("Hola");
 
         mensajeChatRepository.marcarConversacionLeida(receptor.getId(), emisor.getId());

@@ -39,6 +39,10 @@
 .tableWrap td { color: #43536a; }
 .tableWrap tr:last-child td { border-bottom: 0; }
 .loading, .empty { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 130px; color: #7c899a; font-size: 12px; }
+.loginPrompt { display: flex; align-items: flex-start; gap: 12px; min-height: 130px; padding: 28px 18px; border: 1px solid #d8e7ed; border-radius: 6px; background: #f5fafc; }
+.loginPromptIcon { width: 25px; height: 25px; flex: 0 0 25px; display: grid; place-items: center; border-radius: 50%; background: #e4f0f5; color: #477a91; font-family: Georgia, serif; font-size: 15px; font-weight: 700; }
+.loginPrompt h3 { margin: 1px 0 7px; color: #304b5c; font-size: 14px; }
+.loginPrompt p { margin: 0 0 5px; color: #667b89; font-size: 11px; line-height: 1.5; }
 .spinner { width: 17px; height: 17px; border: 2px solid #dce9e8; border-top-color: #218f88; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .error { margin: 12px 0; padding: 12px 14px; border: 1px solid #f0c9c6; border-radius: 6px; background: #fff7f6; color: #a43631; font-size: 12px; }

@@ -20,7 +20,6 @@ type ArchivoCsv = {
   vistaPrevia: VistaPrevia;
   estado: EstadoArchivo;
   resumen?: ResumenImportacion;
-  error?: string;
 };
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
@@ -36,6 +35,15 @@ const COLUMNAS_REQUERIDAS = [
   "escolaridad",
   "nacionalidad",
 ];
+
+function resumirErrores(errores: string[]): string | null {
+  const primero = errores[0];
+  if (!primero) return null;
+  const restantes = errores.length - 1;
+  return restantes > 0
+    ? `${primero} Además, ${restantes} archivo(s) presentaron inconvenientes.`
+    : primero;
+}
 
 function parsearCsv(texto: string): string[][] {
   const filas: string[][] = [];
@@ -206,7 +214,7 @@ export default function ImportarCandidatosPage() {
     }
 
     if (validos.length > 0) setArchivos((actuales) => [...actuales, ...validos]);
-    if (rechazados.length > 0) setError(rechazados.join(" "));
+    setError(resumirErrores(rechazados));
     setFaseCarga(null);
     if (inputRef.current) inputRef.current.value = "";
   }
@@ -237,7 +245,7 @@ export default function ImportarCandidatosPage() {
 
     for (const [indice, seleccionado] of pendientes.entries()) {
       setArchivos((actuales) => actuales.map((archivo) =>
-        archivo.id === seleccionado.id ? { ...archivo, estado: "importando", error: undefined } : archivo,
+        archivo.id === seleccionado.id ? { ...archivo, estado: "importando" } : archivo,
       ));
       try {
         const resumen = await importarArchivo(seleccionado.archivo, (avance) => {
@@ -250,12 +258,12 @@ export default function ImportarCandidatosPage() {
         const mensaje = e instanceof Error ? e.message : "No se pudo procesar la importación.";
         erroresImportacion.push(`${seleccionado.archivo.name}: ${mensaje}`);
         setArchivos((actuales) => actuales.map((archivo) =>
-          archivo.id === seleccionado.id ? { ...archivo, estado: "error", error: mensaje } : archivo,
+          archivo.id === seleccionado.id ? { ...archivo, estado: "error" } : archivo,
         ));
       }
     }
 
-    if (erroresImportacion.length > 0) setError(erroresImportacion.join(" "));
+    setError(resumirErrores(erroresImportacion));
     setCargando(false);
     setFaseCarga(null);
   }
@@ -348,25 +356,29 @@ export default function ImportarCandidatosPage() {
                             </button>
                           )}
                         </div>
-                        <p className={`${styles.fileStatus} ${seleccionado.estado === "error" ? styles.fileStatusError : ""}`}>
-                          {seleccionado.estado === "listo" && "Listo para importar"}
-                          {seleccionado.estado === "importando" && "Importando…"}
-                          {seleccionado.estado === "completado" && "Importación procesada"}
-                          {seleccionado.estado === "error" && seleccionado.error}
-                        </p>
+                        {seleccionado.estado !== "error" && (
+                          <p className={styles.fileStatus}>
+                            {seleccionado.estado === "listo" && "Listo para importar"}
+                            {seleccionado.estado === "importando" && "Importando…"}
+                            {seleccionado.estado === "completado" && "Importación procesada"}
+                          </p>
+                        )}
                         {seleccionado.resumen && (
                           <div className={styles.fileResult}>
                             <span>Importados: <strong>{seleccionado.resumen.cantidadImportados}</strong></span>
                             <span>Rechazados: <strong>{seleccionado.resumen.filasRechazadas.length}</strong></span>
                             {seleccionado.resumen.filasRechazadas.length > 0 && (
-                              <div className={styles.tableWrap}>
-                                <table>
-                                  <thead><tr><th>Fila</th><th>Motivo del rechazo</th></tr></thead>
-                                  <tbody>{seleccionado.resumen.filasRechazadas.map((fila, index) => (
-                                    <tr key={`${fila.fila}-${index}`}><td>{fila.fila}</td><td>{fila.motivo}</td></tr>
-                                  ))}</tbody>
-                                </table>
-                              </div>
+                              <details className={styles.rejectedDetails}>
+                                <summary>Consultar detalle de filas rechazadas</summary>
+                                <div className={styles.tableWrap}>
+                                  <table>
+                                    <thead><tr><th>Fila</th><th>Motivo del rechazo</th></tr></thead>
+                                    <tbody>{seleccionado.resumen.filasRechazadas.map((fila, index) => (
+                                      <tr key={`${fila.fila}-${index}`}><td>{fila.fila}</td><td>{fila.motivo}</td></tr>
+                                    ))}</tbody>
+                                  </table>
+                                </div>
+                              </details>
                             )}
                           </div>
                         )}
@@ -388,7 +400,7 @@ export default function ImportarCandidatosPage() {
 
                 {error && (
                   <div className={styles.error} role="alert">
-                    <span aria-hidden="true">!</span>
+                    <span aria-hidden="true">i</span>
                     {error}
                     <button className={styles.errorDismiss} type="button" onClick={() => setError(null)} aria-label="Cerrar aviso">×</button>
                   </div>
