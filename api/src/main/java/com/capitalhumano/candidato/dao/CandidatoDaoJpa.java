@@ -5,7 +5,7 @@ import com.capitalhumano.evaluacion.Candidato;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
@@ -43,7 +43,7 @@ public class CandidatoDaoJpa implements CandidatoDao {
     }
 
     @Override
-    public Page<@org.jspecify.annotations.NonNull Candidato> buscarFiltrado(String nombre, String apellido, Long nroCandidato,
+    public Page<@NonNull Candidato> buscarFiltrado(String nombre, String apellido, Long nroCandidato,
                                                    @NonNull Pageable pageable) {
         Specification<Candidato> filtro = (root, query, cb) -> cb.conjunction();
         if (nombre != null && !nombre.isBlank()) {

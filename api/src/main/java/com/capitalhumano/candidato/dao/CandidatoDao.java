@@ -7,7 +7,7 @@ import java.util.List;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.lang.NonNull;
+import org.jspecify.annotations.NonNull;
 
 /** Contrato de acceso a candidatos; el servicio no depende de JPA. */
 public interface CandidatoDao {

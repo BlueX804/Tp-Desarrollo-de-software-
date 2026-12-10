@@ -12,7 +12,6 @@ import com.capitalhumano.auth.ConsultorDAO;
 import com.capitalhumano.common.NegocioException;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -37,7 +36,6 @@ class ChatServiceTest {
     private Consultor actual;
     private Consultor contacto;
 
-    @BeforeEach
     void prepararConsultores() {
         actual = new Consultor();
         actual.setId(ID_ACTUAL);
@@ -50,6 +48,7 @@ class ChatServiceTest {
 
     @Test
     void listaOtrosConsultoresConSusNotificacionesPendientes() {
+        prepararConsultores();
         when(consultorDAO.findByIdNotOrderByNombreUsuarioAsc(ID_ACTUAL)).thenReturn(List.of(contacto));
         when(mensajeChatRepository.countByReceptor_IdAndEmisor_IdAndLeidoFalse(ID_ACTUAL, ID_CONTACTO)).thenReturn(3L);
 
@@ -60,6 +59,7 @@ class ChatServiceTest {
 
     @Test
     void enviaMensajeAlContactoSeleccionadoYEliminaEspaciosExteriores() {
+        prepararConsultores();
         when(consultorDAO.findById(ID_CONTACTO)).thenReturn(Optional.of(contacto));
         when(mensajeChatRepository.save(any(MensajeChat.class))).thenAnswer(invocacion -> {
             MensajeChat mensaje = invocacion.getArgument(0);
@@ -79,6 +79,7 @@ class ChatServiceTest {
 
     @Test
     void rechazaEnviarMensajeAlMismoUsuario() {
+        prepararConsultores();
         assertThatThrownBy(() -> chatService.enviarMensaje(
                 "ADMIN", ID_ACTUAL, new EnviarMensajeChatDTO("Hola")))
                 .isInstanceOf(NegocioException.class)
@@ -89,6 +90,7 @@ class ChatServiceTest {
 
     @Test
     void marcaComoLeidosLosMensajesAlConsultarLaConversacion() {
+        prepararConsultores();
         when(consultorDAO.findById(ID_CONTACTO)).thenReturn(Optional.of(contacto));
         when(mensajeChatRepository.buscarConversacion(ID_ACTUAL, ID_CONTACTO)).thenReturn(List.of());
 
