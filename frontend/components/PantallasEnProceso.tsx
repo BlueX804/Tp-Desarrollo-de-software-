@@ -123,38 +123,6 @@ function VistaGestionPuestos() {
   );
 }
 
-function VistaAltaPuesto() {
-  return (
-    <section className={styles.preview} aria-label="Vista previa de alta de puesto">
-      <div className={styles.previewHeading}>
-        <div><h2>Datos del puesto o función</h2><p>Completá la información y asociá al menos una competencia.</p></div>
-        <span className={styles.previewTag}>Vista previa</span>
-      </div>
-      <fieldset className={styles.disabledForm} disabled aria-label="Formulario de puesto previsto">
-        <div className={styles.filters}>
-          <label>Código<input placeholder="Código del puesto" /></label>
-          <label>Nombre<input placeholder="Nombre del puesto" /></label>
-          <label>Empresa<input placeholder="Seleccionar empresa" /></label>
-          <label className={styles.fullWidth}>Descripción<textarea rows={3} placeholder="Descripción de la función" /></label>
-        </div>
-        <div className={styles.tableHeading}>
-          <div><h3>Competencias requeridas</h3><p>La ponderación de cada competencia se define entre 0 y 10.</p></div>
-          <button className={styles.secondaryButton} type="button">Agregar competencia</button>
-        </div>
-        <div className={styles.tableWrap}>
-          <table><thead><tr><th>Competencia</th><th>Ponderación</th><th>Acción</th></tr></thead>
-            <tbody><tr><td className={styles.emptyCell} colSpan={3}>Todavía no se agregaron competencias.</td></tr></tbody>
-          </table>
-        </div>
-        <div className={styles.buttons}>
-          <button className={styles.secondaryButton} type="button">Cancelar</button>
-          <button className={styles.primaryButton} type="button">Aceptar</button>
-        </div>
-      </fieldset>
-    </section>
-  );
-}
-
 function VistaGestionPreguntas() {
   return (
     <section className={styles.preview} aria-label="Vista previa de gestión de preguntas">
@@ -351,14 +319,13 @@ function DetalleCaso({ caso }: { caso: CasoEnProceso }) {
       <AvisoEnProceso />
       {caso.codigo === "CU028" && <VistaOrdenMerito />}
       {caso.codigo === "CU008" && <VistaGestionPuestos />}
-      {caso.codigo === "CU009" && <VistaAltaPuesto />}
       {caso.codigo === "CU020" && <VistaGestionPreguntas />}
       {caso.codigo === "CU021" && <VistaAltaPregunta />}
       {caso.codigo === "CU023" && <VistaBajaPregunta />}
       {caso.codigo === "CU025" && <VistaEvaluarCandidato />}
       {caso.codigo === "CU026" && <VistaCompletarCuestionario />}
       {caso.codigo === "CU027" && <VistaReporteComparativo />}
-      {!["CU008", "CU009", "CU020", "CU021", "CU023", "CU025", "CU026", "CU027", "CU028"].includes(caso.codigo) && (
+      {!["CU008", "CU020", "CU021", "CU023", "CU025", "CU026", "CU027", "CU028"].includes(caso.codigo) && (
         <section className={styles.genericPreview}>
           <span className={styles.genericIcon} aria-hidden="true">◷</span>
           <div>

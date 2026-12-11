@@ -51,6 +51,7 @@ export default function Home() {
               <div><h2 id="parameters-title">Parámetros del sistema</h2><p>Administrá la configuración necesaria para las evaluaciones.</p></div>
             </div>
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu008" icono="▣" titulo="Puestos o funciones" descripcion="Buscá y administrá puestos y sus competencias." />
+            <TarjetaAcceso href="/puestos/nuevo" icono="+" titulo="Dar de alta puesto" descripcion="Registrá un puesto con sus competencias requeridas." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu012" icono="◇" titulo="Competencias" descripcion="Vista prevista de gestión de competencias." />
             <TarjetaAcceso href="/competencias/nueva" icono="+" titulo="Dar de alta competencia" descripcion="Registrá una competencia nueva." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu016" icono="◈" titulo="Factores" descripcion="Vista prevista de gestión de factores." />

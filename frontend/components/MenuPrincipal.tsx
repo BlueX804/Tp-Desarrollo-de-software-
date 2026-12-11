@@ -16,6 +16,7 @@ const ENLACES_EVALUACIONES: EnlaceMenu[] = [
 ];
 
 const ENLACES_PARAMETROS: EnlaceMenu[] = [
+  { href: "/puestos/nuevo", etiqueta: "Dar de alta puesto" },
   { href: "/competencias/nueva", etiqueta: "Dar de alta competencia" },
   { href: "/factores/nuevo", etiqueta: "Dar de alta factor" },
   { href: "/preguntas/opciones", etiqueta: "Opciones de respuesta" },
@@ -36,7 +37,7 @@ function rutaActiva(activePath: string | undefined, href: string) {
 function areaActiva(activePath: string | undefined): AreaCasoEnProceso | undefined {
   if (!activePath) return undefined;
   if (activePath.startsWith("/candidatos")) return "evaluaciones";
-  if (activePath === "/competencias/nueva" || activePath === "/factores/nuevo" || activePath.startsWith("/preguntas")) return "parametros";
+  if (activePath === "/puestos/nuevo" || activePath === "/competencias/nueva" || activePath === "/factores/nuevo" || activePath.startsWith("/preguntas")) return "parametros";
 
   const caso = CASOS_EN_PROCESO.find((item) =>
     rutaActiva(activePath, rutaCasoEnProceso(item))

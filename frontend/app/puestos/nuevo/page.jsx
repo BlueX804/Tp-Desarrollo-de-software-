@@ -7,8 +7,23 @@ import { useRouter } from "next/navigation";
 import estilos from "@/components/formularioAlta.module.css";
 import { emitirAlertaSonora } from "@/lib/alertaSonora";
 import { ApiError, apiGet, apiPost } from "@/lib/http";
+import BarraSuperior from "@/components/BarraSuperior";
+import MenuPrincipal from "@/components/MenuPrincipal";
 
 const VACIO = { codigo: "", nombre: "", descripcion: "", idEmpresa: "" };
+
+/** Menú lateral y barra superior comunes a todas las pantallas (igual que en el CU 13). */
+function MarcoAplicacion({ children }) {
+  return (
+    <div className={estilos.appShell}>
+      <MenuPrincipal activePath="/puestos/nuevo" />
+      <main className={estilos.appMain}>
+        <BarraSuperior pagina="Dar de alta puesto" />
+        {children}
+      </main>
+    </div>
+  );
+}
 const CAMPOS_TEXTO = ["codigo", "nombre", "descripcion"];
 
 const MSJ_SIN_COMPETENCIAS = "El puesto debe tener al menos una competencia";
@@ -153,7 +168,8 @@ export default function AltaPuestoPage() {
 
   if (creado) {
     return (
-      <main className={estilos.contenedor}>
+      <MarcoAplicacion>
+        <section className={estilos.contenedor}>
         <h1>Puestos / Funciones</h1>
         <div className={estilos.exito} role="status">
           <p>El puesto {creado.nombre} se ha creado correctamente ¿Desea cargar otro?</p>
@@ -166,7 +182,8 @@ export default function AltaPuestoPage() {
             </button>
           </div>
         </div>
-      </main>
+        </section>
+      </MarcoAplicacion>
     );
   }
 
@@ -176,7 +193,8 @@ export default function AltaPuestoPage() {
     falta(campo) ? <span className={estilos.mensajeCampo}>* Campo obligatorio</span> : null;
 
   return (
-    <main className={estilos.contenedor}>
+    <MarcoAplicacion>
+      <section className={estilos.contenedor}>
       <h1>Puestos / Funciones</h1>
       <form className={estilos.formulario} onSubmit={aceptar} noValidate>
         <div className={estilos.campo}>
@@ -344,6 +362,7 @@ export default function AltaPuestoPage() {
           </button>
         </div>
       </form>
-    </main>
+      </section>
+    </MarcoAplicacion>
   );
 }

@@ -9,7 +9,6 @@ export type AreaCasoEnProceso = (typeof AREAS_CASOS)[number]["id"];
 export const CASOS_EN_PROCESO = [
   { codigo: "CU007", slug: "cu007", area: "reportes", titulo: "Exportar resultados", descripcion: "Consulta y exportación de los resultados de las evaluaciones realizadas." },
   { codigo: "CU008", slug: "cu008", area: "parametros", titulo: "Gestionar puestos o funciones", descripcion: "Búsqueda, listado y administración de puestos por código, nombre y empresa." },
-  { codigo: "CU009", slug: "cu009", area: "parametros", titulo: "Dar de alta puesto o función", descripcion: "Carga de los datos del puesto, empresa y competencias requeridas." },
   { codigo: "CU010", slug: "cu010", area: "parametros", titulo: "Modificar puesto o función", descripcion: "Edición de los datos y las competencias asociadas a un puesto." },
   { codigo: "CU011", slug: "cu011", area: "parametros", titulo: "Dar de baja un puesto o función", descripcion: "Confirmación de la baja de un puesto o función existente." },
   { codigo: "CU012", slug: "cu012", area: "parametros", titulo: "Gestión de competencias", descripcion: "Consulta y administración de las competencias del sistema." },
