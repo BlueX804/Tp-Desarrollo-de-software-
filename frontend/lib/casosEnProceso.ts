@@ -16,7 +16,6 @@ export const CASOS_EN_PROCESO = [
   { codigo: "CU014", slug: "cu014", area: "parametros", titulo: "Modificar competencia", descripcion: "Edición de los datos de una competencia existente." },
   { codigo: "CU015", slug: "cu015", area: "parametros", titulo: "Dar de baja una competencia", descripcion: "Confirmación de la baja de una competencia existente." },
   { codigo: "CU016", slug: "cu016", area: "parametros", titulo: "Gestión de factores", descripcion: "Consulta y administración de los factores asociados a competencias." },
-  { codigo: "CU017", slug: "cu017", area: "parametros", titulo: "Dar de alta factor", descripcion: "Carga de un nuevo factor para una competencia." },
   { codigo: "CU018", slug: "cu018", area: "parametros", titulo: "Modificar factor", descripcion: "Edición de los datos de un factor existente." },
   { codigo: "CU019", slug: "cu019", area: "parametros", titulo: "Dar de baja un factor", descripcion: "Confirmación de la baja de un factor existente." },
   { codigo: "CU020", slug: "cu020", area: "parametros", titulo: "Gestionar preguntas", descripcion: "Búsqueda, listado y administración de las preguntas del sistema." },
