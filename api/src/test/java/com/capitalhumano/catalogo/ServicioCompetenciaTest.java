@@ -15,6 +15,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 
 /** Tests unitarios: el DAO es un mock, así que no hace falta la base de datos. */
@@ -88,6 +89,8 @@ class ServicioCompetenciaTest {
 
         List<CompetenciaResumenDTO> resultado = servicio.listarCompetencias(null);
 
-        assertThat(resultado).extracting(CompetenciaResumenDTO::codigo).containsExactly("LID");
+        assertThat(resultado)
+                .extracting((@NonNull CompetenciaResumenDTO competencia) -> competencia.codigo())
+                .containsExactly("LID");
     }
 }

@@ -1,9 +1,21 @@
 /* Estilos comunes a las pantallas de alta (competencia, factor, puesto). */
 
+.appShell {
+  min-height: 100vh;
+  display: flex;
+  background: #f4f6f9;
+  color: #202a3b;
+}
+
+.appMain {
+  min-width: 0;
+  flex: 1;
+}
+
 .contenedor {
   max-width: 640px;
   margin: 2rem auto;
-  padding: 0 1rem;
+  padding: 1rem;
   font-family: system-ui, sans-serif;
 }
 

@@ -6,6 +6,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
+import org.jspecify.annotations.NonNull;
 
 /** Flujo alternativo 2.A: si faltan datos se informan TODAS las omisiones juntas. */
 class AltaCompetenciaDTOTest {
@@ -16,7 +17,8 @@ class AltaCompetenciaDTOTest {
     void sinDatosInformaTodasLasOmisiones() {
         var errores = validator.validate(new AltaCompetenciaDTO(" ", "", null, null));
 
-        assertThat(errores).extracting(ConstraintViolation::getMessage).containsExactlyInAnyOrder(
+        assertThat(errores).extracting((@NonNull ConstraintViolation<AltaCompetenciaDTO> error) -> error.getMessage())
+                .containsExactlyInAnyOrder(
                 "El código es obligatorio",
                 "El nombre es obligatorio",
                 "La descripción es obligatoria",
@@ -28,7 +30,7 @@ class AltaCompetenciaDTOTest {
         var errores = validator.validate(
                 new AltaCompetenciaDTO("X".repeat(21), "LIDERAZGO", "DESC", TipoCompetencia.TECNICA));
 
-        assertThat(errores).extracting(ConstraintViolation::getMessage)
+        assertThat(errores).extracting((@NonNull ConstraintViolation<AltaCompetenciaDTO> error) -> error.getMessage())
                 .containsExactly("El código admite como máximo 20 caracteres");
     }
 

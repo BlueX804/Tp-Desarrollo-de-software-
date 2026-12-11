@@ -16,7 +16,7 @@ endpoints de sus CUs (método + URL + DTO) apenas los defina.
   - `GET /api/auth/yo` → usuario logueado · `POST /api/auth/logout` → 204.
   - Todo `/api/**` requiere rol CONSULTOR; sin sesión responde 401.
   - El frontend hace los `fetch` con `credentials: "include"` (CORS habilitado para `localhost:3000`).
-  - Pendiente: login del candidato con clave de acceso (rol CANDIDATO).
+  - El login del candidato con clave de acceso (rol CANDIDATO) queda pendiente.
 
 ## Errores
 
@@ -38,12 +38,39 @@ Todas las respuestas de error usan el mismo cuerpo (`common.ErrorDTO`):
 En los servicios: `throw new NegocioException(HttpStatus.CONFLICT, "PUESTO_DUPLICADO", "...")`.
 El `ManejadorGlobalExcepciones` lo convierte al formato de arriba.
 
+> Las rutas /api/** requieren sesi?n de consultor seg?n SeguridadConfig; autentic? la sesi?n antes de probar los endpoints de candidatos u opciones.
+
 ## Endpoints por integrante
 
 | Integrante | CUs | Endpoints |
-|---|---|---|
+| --- | --- | --- |
 | 1 | 01 Autenticar, 28 Orden de mérito | _completar_ |
 | 2 | 09 Puesto, 13 Competencia, 17 Factor | _completar_ |
 | 3 | 20–23 Preguntas | _completar_ |
-| 4 | 24, 29 Opciones, 06 Importar candidatos | _completar_ |
+| 4 | 24, 29 Opciones, 06 Importar candidatos | `GET/POST /api/preguntas/{idPregunta}/opciones`, `GET /api/candidatos`, `POST /api/candidatos/importar` |
 | 5 | 25 Evaluar candidatos, 26 Completar cuestionario | _completar_ |
+
+## Candidatos — CU06
+
+`POST /api/candidatos/importar` recibe `multipart/form-data` en el campo `archivo` con un CSV UTF-8. Se aceptan encabezados `snake_case` y `camelCase`, y fechas `yyyy-MM-dd` o `dd/MM/yyyy`. La importación es parcial: guarda las filas válidas y devuelve `cantidadImportados` y `filasRechazadas` (cada una con número `fila` y `motivo`).
+
+`GET /api/candidatos` acepta `nombre`, `apellido` y `nroCandidato` como filtros opcionales, además de `page`, `size` y `sort`.
+
+Formato de columnas, reglas, ejemplo de respuesta y pruebas: [CU06 — Importar candidatos](cu06-importar-candidatos.md).
+
+## Opciones de respuesta — CU24/CU29
+
+- `GET /api/preguntas/{idPregunta}/opciones`: lista las opciones de una pregunta por `ordenVisualizacion`.
+- `POST /api/preguntas/{idPregunta}/opciones`: agrega una opción; recibe `ordenVisualizacion`, `ponderacion` y `texto`.
+
+Reglas, ejemplos de JSON y pantalla: [CU24/CU29 — Opciones de respuesta](cu24-cu29-opciones.md).
+
+## Chat entre consultores
+
+Los siguientes endpoints requieren una sesión autenticada de consultor:
+
+- `GET /api/chat/contactos`: lista los demás consultores registrados y la cantidad de mensajes sin leer de cada uno.
+- `GET /api/chat/conversaciones/{idContacto}/mensajes`: devuelve el historial y marca como leídos los mensajes recibidos.
+- `POST /api/chat/conversaciones/{idContacto}/mensajes`: envía `{ "contenido": "..." }`; el texto debe tener entre 1 y 2000 caracteres.
+
+Los mensajes quedan guardados en `mensaje_chat`. La interfaz actualiza notificaciones cada 10 segundos y la conversación abierta cada 5 segundos. Docker Compose aplica `db/migracion_chat.sql` automáticamente, incluso con un volumen ya existente; para PostgreSQL local, ejecutá ese script una sola vez. Los contactos disponibles son las cuentas consultor registradas en la base. En una base nueva, `db/seed.sql` agrega `CONSULTOR1` y `CONSULTOR2` para probar el chat; ambas cuentas de demostración usan la contraseña local `admin123`.
