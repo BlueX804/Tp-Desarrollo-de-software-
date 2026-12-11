@@ -7,8 +7,23 @@ import { useRouter } from "next/navigation";
 import estilos from "@/components/formularioAlta.module.css";
 import { emitirAlertaSonora } from "@/lib/alertaSonora";
 import { ApiError, apiGet, apiPost } from "@/lib/http";
+import BarraSuperior from "@/components/BarraSuperior";
+import MenuPrincipal from "@/components/MenuPrincipal";
 
 const VACIO = { codigo: "", nombre: "", descripcion: "", idCompetencia: "", nroOrden: "" };
+
+/** Menú lateral y barra superior comunes a todas las pantallas (igual que en el CU 13). */
+function MarcoAplicacion({ children }) {
+  return (
+    <div className={estilos.appShell}>
+      <MenuPrincipal activePath="/factores/nuevo" />
+      <main className={estilos.appMain}>
+        <BarraSuperior pagina="Dar de alta factor" />
+        {children}
+      </main>
+    </div>
+  );
+}
 
 const ETIQUETAS = {
   codigo: "Código",
@@ -158,7 +173,8 @@ export default function AltaFactorPage() {
 
   if (creado) {
     return (
-      <main className={estilos.contenedor}>
+      <MarcoAplicacion>
+        <section className={estilos.contenedor}>
         <h1>Alta de Factor</h1>
         <div className={estilos.exito} role="status">
           <p>El factor {creado.nombre} se ha creado correctamente ¿Desea cargar otro?</p>
@@ -171,23 +187,27 @@ export default function AltaFactorPage() {
             </button>
           </div>
         </div>
-      </main>
+        </section>
+      </MarcoAplicacion>
     );
   }
 
   if (competencias === null) {
     return (
-      <main className={estilos.contenedor}>
+      <MarcoAplicacion>
+        <section className={estilos.contenedor}>
         <h1>Alta de Factor</h1>
         <p>Cargando competencias...</p>
-      </main>
+        </section>
+      </MarcoAplicacion>
     );
   }
 
   // Precondición del CU: al menos una competencia creada.
   if (competencias.length === 0) {
     return (
-      <main className={estilos.contenedor}>
+      <MarcoAplicacion>
+        <section className={estilos.contenedor}>
         <h1>Alta de Factor</h1>
         <div className={estilos.errores} role="alert">
           {errores.length > 0
@@ -199,7 +219,8 @@ export default function AltaFactorPage() {
             Salir
           </button>
         </div>
-      </main>
+        </section>
+      </MarcoAplicacion>
     );
   }
 
@@ -207,7 +228,8 @@ export default function AltaFactorPage() {
   const competenciaElegida = competencias.find((c) => String(c.id) === datos.idCompetencia);
 
   return (
-    <main className={estilos.contenedor}>
+    <MarcoAplicacion>
+      <section className={estilos.contenedor}>
       <h1>Alta de Factor</h1>
       <form className={estilos.formulario} onSubmit={aceptar} noValidate>
         <div className={estilos.campo}>
@@ -324,6 +346,7 @@ export default function AltaFactorPage() {
           </button>
         </div>
       </form>
-    </main>
+      </section>
+    </MarcoAplicacion>
   );
 }
