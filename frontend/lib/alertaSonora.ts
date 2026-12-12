@@ -1,9 +1,11 @@
-// "Suave alerta auditiva" que piden los flujos alternativos de los CU de alta.
+// "Suave alerta auditiva" que piden los flujos alternativos de los CU.
 // Se genera con la Web Audio API: no hace falta ningún archivo de sonido.
 
-export function emitirAlertaSonora() {
+type VentanaConAudio = Window & { webkitAudioContext?: typeof AudioContext };
+
+export function emitirAlertaSonora(): void {
   if (typeof window === "undefined") return;
-  const Contexto = window.AudioContext ?? window.webkitAudioContext;
+  const Contexto = window.AudioContext ?? (window as VentanaConAudio).webkitAudioContext;
   if (!Contexto) return;
 
   const ctx = new Contexto();
@@ -20,5 +22,5 @@ export function emitirAlertaSonora() {
   oscilador.connect(volumen).connect(ctx.destination);
   oscilador.start();
   oscilador.stop(ctx.currentTime + 0.3);
-  oscilador.onended = () => ctx.close();
+  oscilador.onended = () => void ctx.close();
 }

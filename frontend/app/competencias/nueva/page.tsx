@@ -2,24 +2,28 @@
 
 // CU 13 — Dar de alta Competencia.
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import estilos from "@/components/formularioAlta.module.css";
 import { emitirAlertaSonora } from "@/lib/alertaSonora";
-import { ApiError, apiPost } from "@/lib/http";
+import { ApiError, apiPost, mensajeDeError } from "@/lib/http";
 import BarraSuperior from "@/components/BarraSuperior";
 import MenuPrincipal from "@/components/MenuPrincipal";
 
-const VACIO = { codigo: "", nombre: "", descripcion: "", tipo: "" };
+type Campo = "codigo" | "nombre" | "descripcion" | "tipo";
+type DatosCompetencia = Record<Campo, string>;
+type CompetenciaCreada = { nombre: string };
 
-const ETIQUETAS = {
+const VACIO: DatosCompetencia = { codigo: "", nombre: "", descripcion: "", tipo: "" };
+
+const ETIQUETAS: Record<Campo, string> = {
   codigo: "Código",
   nombre: "Nombre",
   descripcion: "Descripción",
   tipo: "Tipo",
 };
 
-function MarcoAplicacion({ children }) {
+function MarcoAplicacion({ children }: { children: ReactNode }) {
   return (
     <div className={estilos.appShell}>
       <MenuPrincipal activePath="/competencias/nueva" />
@@ -32,32 +36,32 @@ function MarcoAplicacion({ children }) {
 }
 
 /** Flujo 2.A: arma la lista con TODAS las omisiones, no sólo la primera. */
-function buscarOmisiones(datos) {
-  return Object.keys(ETIQUETAS).filter((campo) => datos[campo].trim() === "");
+function buscarOmisiones(datos: DatosCompetencia): Campo[] {
+  return (Object.keys(ETIQUETAS) as Campo[]).filter((campo) => datos[campo].trim() === "");
 }
 
 export default function AltaCompetenciaPage() {
   const router = useRouter();
   const [datos, setDatos] = useState(VACIO);
-  const [errores, setErrores] = useState([]); // mensajes a mostrar
-  const [invalidos, setInvalidos] = useState([]); // nombres de los campos con error
+  const [errores, setErrores] = useState<string[]>([]); // mensajes a mostrar
+  const [invalidos, setInvalidos] = useState<string[]>([]); // nombres de los campos con error
   const [enviando, setEnviando] = useState(false);
-  const [creada, setCreada] = useState(null); // competencia recién creada
-  const codigoRef = useRef(null);
+  const [creada, setCreada] = useState<CompetenciaCreada | null>(null); // competencia recién creada
+  const codigoRef = useRef<HTMLInputElement>(null);
 
   /** Requerimiento especial: lo que se escribe queda SIEMPRE en mayúsculas, sin mover el cursor. */
-  function cambiar(e) {
+  function cambiar(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const elemento = e.target;
-    const campo = elemento.name;
+    const campo = elemento.name as Campo;
     const valor = campo === "tipo" ? elemento.value : elemento.value.toUpperCase();
-    if (elemento.selectionStart != null) {
+    if (!(elemento instanceof HTMLSelectElement) && elemento.selectionStart != null && elemento.selectionEnd != null) {
       const { selectionStart, selectionEnd } = elemento;
       requestAnimationFrame(() => elemento.setSelectionRange(selectionStart, selectionEnd));
     }
     setDatos((d) => ({ ...d, [campo]: valor }));
   }
 
-  function mostrarErrores(mensajes, campos) {
+  function mostrarErrores(mensajes: string[], campos: string[]) {
     setErrores(mensajes);
     setInvalidos(campos);
     emitirAlertaSonora();
@@ -65,7 +69,7 @@ export default function AltaCompetenciaPage() {
     document.getElementById(primero)?.focus();
   }
 
-  async function aceptar(e) {
+  async function aceptar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const omisiones = buscarOmisiones(datos);
@@ -79,7 +83,7 @@ export default function AltaCompetenciaPage() {
 
     setEnviando(true);
     try {
-      const resultado = await apiPost("/api/competencias", {
+      const resultado = await apiPost<CompetenciaCreada>("/api/competencias", {
         codigo: datos.codigo.trim(),
         nombre: datos.nombre.trim(),
         descripcion: datos.descripcion.trim(),
@@ -95,12 +99,12 @@ export default function AltaCompetenciaPage() {
         mostrarErrores(error.detalles.map((d) => d.substring(d.indexOf(":") + 1).trim()), campos);
       } else if (error instanceof ApiError && error.codigo === "COMPETENCIA_DUPLICADA") {
         // Flujo 2.B: código y/o nombre ya existen.
-        const campos = [];
+        const campos: string[] = [];
         if (error.message.includes("código")) campos.push("codigo");
         if (error.message.includes("nombre")) campos.push("nombre");
         mostrarErrores([error.message], campos);
       } else {
-        mostrarErrores([error.message ?? "Error inesperado"], []);
+        mostrarErrores([mensajeDeError(error, "Error inesperado")], []);
       }
     } finally {
       setEnviando(false);
@@ -141,7 +145,7 @@ export default function AltaCompetenciaPage() {
     );
   }
 
-  const esInvalido = (campo) => invalidos.includes(campo);
+  const esInvalido = (campo: Campo) => invalidos.includes(campo);
 
   return (
     <MarcoAplicacion>
