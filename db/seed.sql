@@ -21,6 +21,25 @@ INSERT INTO competencia (codigo, nombre, descripcion, tipo) VALUES
     ('PRG', 'PROGRAMACION', 'CONOCIMIENTOS DE DESARROLLO DE SOFTWARE', 'TECNICA'),
     ('BDD', 'BASES DE DATOS', 'DISEÑO Y CONSULTA DE BASES DE DATOS RELACIONALES', 'TECNICA');
 
+-- Factores (CU 17). Se busca la competencia por código para no depender de ids fijos.
+INSERT INTO factor (id_competencia, codigo, nombre, descripcion, nro_orden) VALUES
+    ((SELECT id FROM competencia WHERE codigo = 'LID'), 'LID01', 'TOMA DE DECISIONES', 'ELEGIR ENTRE ALTERNATIVAS CON CRITERIO', 1),
+    ((SELECT id FROM competencia WHERE codigo = 'LID'), 'LID02', 'DELEGACION', 'ASIGNAR TAREAS SEGUN CAPACIDADES', 2),
+    ((SELECT id FROM competencia WHERE codigo = 'COM'), 'COM01', 'COMUNICACION ESCRITA', 'REDACTAR CON CLARIDAD Y PRECISION', 1),
+    ((SELECT id FROM competencia WHERE codigo = 'COM'), 'COM02', 'COMUNICACION ORAL', 'EXPRESARSE CON CLARIDAD ANTE OTROS', 2),
+    ((SELECT id FROM competencia WHERE codigo = 'PRG'), 'PRG01', 'LOGICA DE PROGRAMACION', 'RESOLVER PROBLEMAS CON ALGORITMOS', 1);
+
+-- Empresas (no hay CU de alta de empresas: se cargan acá) y un puesto de ejemplo (CU 09).
+INSERT INTO empresa (nombre) VALUES ('ACME SA'), ('GLOBANT'), ('MERCADO LIBRE');
+
+INSERT INTO puesto (id_empresa, codigo, nombre, descripcion) VALUES
+    ((SELECT id FROM empresa WHERE nombre = 'ACME SA'), 'DEV01', 'DESARROLLADOR JAVA', 'DESARROLLO DE SISTEMAS DE GESTION');
+
+INSERT INTO competencia_puesto (id_puesto, id_competencia, ponderacion_requerida) VALUES
+    ((SELECT id FROM puesto WHERE codigo = 'DEV01'), (SELECT id FROM competencia WHERE codigo = 'PRG'), 9),
+    ((SELECT id FROM puesto WHERE codigo = 'DEV01'), (SELECT id FROM competencia WHERE codigo = 'TEQ'), 7),
+    ((SELECT id FROM puesto WHERE codigo = 'DEV01'), (SELECT id FROM competencia WHERE codigo = 'COM'), 5);
+
 -- CU 06 - Candidatos
 -- Se usan números 99001/99002 para no colisionar con db/candidatos_ejemplo.csv.
 
