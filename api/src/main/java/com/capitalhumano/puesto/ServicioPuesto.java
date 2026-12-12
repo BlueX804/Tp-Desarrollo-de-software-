@@ -4,12 +4,11 @@ import com.capitalhumano.catalogo.Competencia;
 import com.capitalhumano.catalogo.CompetenciaDAO;
 import com.capitalhumano.common.NegocioException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -101,9 +100,15 @@ public class ServicioPuesto {
                         "Todas las competencias deben estar ponderadas con un valor entre 0 y 10");
             }
         }
-        Map<Long, Competencia> encontradas = competenciaDAO.findAllById(vistas).stream()
-                .filter(c -> c.getFechaBaja() == null)
-                .collect(Collectors.toMap(Competencia::getId, Function.identity()));
+        Map<Long, Competencia> encontradas = new HashMap<>();
+        for (Competencia competencia : competenciaDAO.findAllById(vistas)) {
+            if (competencia.getFechaBaja() == null) {
+                Long id = competencia.getId();
+                if (id != null) {
+                    encontradas.put(id, competencia);
+                }
+            }
+        }
         if (encontradas.size() != vistas.size()) {
             throw new NegocioException(HttpStatus.NOT_FOUND, "COMPETENCIA_INEXISTENTE",
                     "Alguna de las competencias seleccionadas no existe o fue dada de baja");

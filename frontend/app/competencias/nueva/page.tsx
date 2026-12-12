@@ -9,6 +9,7 @@ import { emitirAlertaSonora } from "@/lib/alertaSonora";
 import { ApiError, apiPost, mensajeDeError } from "@/lib/http";
 import BarraSuperior from "@/components/BarraSuperior";
 import MenuPrincipal from "@/components/MenuPrincipal";
+import AvisoSistema from "@/components/AvisoSistema";
 
 type Campo = "codigo" | "nombre" | "descripcion" | "tipo";
 type DatosCompetencia = Record<Campo, string>;
@@ -126,7 +127,7 @@ export default function AltaCompetenciaPage() {
     return (
       <MarcoAplicacion>
         <section className={estilos.contenedor}>
-          <h1>Alta de Competencia</h1>
+          <header className={estilos.encabezado}><p className={estilos.eyebrow}>COMPETENCIAS</p><h1>Dar de alta una competencia</h1></header>
           <div className={estilos.exito} role="status">
             <p>
               La competencia {creada.nombre} se ha creado correctamente ¿Desea cargar otra?
@@ -150,7 +151,7 @@ export default function AltaCompetenciaPage() {
   return (
     <MarcoAplicacion>
       <section className={estilos.contenedor}>
-        <h1>Alta de Competencia</h1>
+        <header className={estilos.encabezado}><p className={estilos.eyebrow}>COMPETENCIAS</p><h1>Dar de alta una competencia</h1></header>
         <form className={estilos.formulario} onSubmit={aceptar} noValidate>
           <div className={estilos.campo}>
             <label htmlFor="codigo">Código</label>
@@ -206,14 +207,12 @@ export default function AltaCompetenciaPage() {
           </div>
 
           {errores.length > 0 && (
-            <div className={estilos.errores} role="alert">
-              <strong>No se pudo crear la competencia:</strong>
-              <ul>
-                {errores.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-            </div>
+            <AvisoSistema
+              mensaje="No se pudo completar el alta. Revisá la información indicada; los datos cargados se conservarán."
+              detalles={errores}
+              campos={invalidos.map((campo) => ETIQUETAS[campo as Campo]).filter(Boolean)}
+              onClose={() => { setErrores([]); setInvalidos([]); }}
+            />
           )}
 
           <div className={estilos.botones}>

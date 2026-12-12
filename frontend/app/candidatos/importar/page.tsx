@@ -156,7 +156,7 @@ function importarArchivo(archivo: File, informarProgreso: (porcentaje: number) =
         informarProgreso(100);
         resolve(cuerpo as ResumenImportacion);
       } else if (xhr.status === 401 || xhr.status === 403) {
-        reject(new Error("No tenés autorización para importar candidatos."));
+        reject(new Error("No se pudo importar el archivo porque no hay acceso activo. Iniciá sesión desde «Mi perfil» en la barra superior y volvé a intentar; los archivos seleccionados se conservarán."));
       } else {
         reject(new Error(cuerpo.mensaje ?? cuerpo.message ?? cuerpo.detail ?? "No se pudo procesar el archivo."));
       }

@@ -6,6 +6,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.eq;
 
 import com.capitalhumano.catalogo.Opcion;
 import com.capitalhumano.catalogo.dao.OpcionDao;
@@ -13,7 +14,6 @@ import com.capitalhumano.catalogo.dto.AltaOpcionRequest;
 import com.capitalhumano.catalogo.exception.OrdenOpcionDuplicadoException;
 import com.capitalhumano.catalogo.exception.PreguntaNoDisponibleException;
 import java.util.List;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -22,6 +22,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 
 @ExtendWith(MockitoExtension.class)
 class OpcionServiceTest {
@@ -36,13 +38,9 @@ class OpcionServiceTest {
     @Captor
     private ArgumentCaptor<Opcion> opcionCaptor;
 
-    @BeforeEach
-    void preguntaActiva() {
-        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
-    }
-
     @Test
     void listaOpcionesOrdenadasPorElDao() {
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
         when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
                 new Opcion(ID_PREGUNTA, 1, 10, "Siempre"),
                 new Opcion(ID_PREGUNTA, 2, 5, "A veces")));
@@ -56,7 +54,11 @@ class OpcionServiceTest {
 
     @Test
     void creaOpcionValida() {
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
         when(opcionDao.existeOrdenVisualizacion(ID_PREGUNTA, 3)).thenReturn(false);
+        when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
+                new Opcion(ID_PREGUNTA, 1, 1, "Nunca"),
+                new Opcion(ID_PREGUNTA, 2, 2, "A veces")));
         when(opcionDao.guardar(any(Opcion.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
 
         var respuesta = opcionService.crear(ID_PREGUNTA, new AltaOpcionRequest(3, 7, "  Frecuentemente  "));
@@ -71,6 +73,7 @@ class OpcionServiceTest {
 
     @Test
     void rechazaOrdenYaUtilizado() {
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
         when(opcionDao.existeOrdenVisualizacion(ID_PREGUNTA, 1)).thenReturn(true);
 
         assertThatThrownBy(() -> opcionService.crear(ID_PREGUNTA,
@@ -91,8 +94,38 @@ class OpcionServiceTest {
     }
 
     @Test
+    void rechazaPonderacionQueSuperaDiezPuntos() {
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
+        when(opcionDao.existeOrdenVisualizacion(ID_PREGUNTA, 3)).thenReturn(false);
+        when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
+                new Opcion(ID_PREGUNTA, 1, 6, "Nunca"),
+                new Opcion(ID_PREGUNTA, 2, 3, "A veces")));
+
+        assertThatThrownBy(() -> opcionService.crear(ID_PREGUNTA,
+                new AltaOpcionRequest(3, 2, "Siempre")))
+                .isInstanceOf(com.capitalhumano.common.NegocioException.class)
+                .hasMessageContaining("quedan 1 puntos");
+
+        verify(opcionDao, never()).guardar(any(Opcion.class));
+    }
+
+    @Test
+    void buscaOpcionesEnLotesDeCinco() {
+        when(opcionDao.buscarPorTexto(eq("siempre"), org.mockito.ArgumentMatchers.any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(
+                        new Opcion(ID_PREGUNTA, 1, 10, "Siempre"))));
+
+        var resultado = opcionService.buscar("siempre", 0);
+
+        assertThat(resultado.getContent()).hasSize(1);
+    }
+
+    @Test
     void convierteConflictoDeUnicidadDeBaseEn409() {
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
         when(opcionDao.existeOrdenVisualizacion(ID_PREGUNTA, 2)).thenReturn(false);
+        when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
+                new Opcion(ID_PREGUNTA, 1, 4, "Nunca")));
         when(opcionDao.guardar(any(Opcion.class)))
                 .thenThrow(new DataIntegrityViolationException("orden duplicado por concurrencia"));
 

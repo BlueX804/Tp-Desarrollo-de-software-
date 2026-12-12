@@ -22,18 +22,22 @@ public class ManejadorGlobalExcepciones {
                 .map(error -> error.getField() + ": " + error.getDefaultMessage())
                 .toList();
         return ResponseEntity.badRequest()
-                .body(new ErrorDTO("DATOS_INVALIDOS", "La solicitud contiene datos inv?lidos.", detalles));
+                .body(new ErrorDTO("DATOS_INVALIDOS",
+                        "No se pudo completar la solicitud porque hay datos faltantes o necesitan una corrección.",
+                        detalles));
     }
 
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorDTO> manejarAutenticacion(AuthenticationException excepcion) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ErrorDTO("CREDENCIALES_INVALIDAS", "Usuario o contrase?a incorrectos"));
+                .body(new ErrorDTO("CREDENCIALES_INVALIDAS",
+                        "No se pudo iniciar la sesión con los datos recibidos. Revisá usuario y contraseña."));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorDTO> manejarErrorInesperado(Exception excepcion) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorDTO("ERROR_INTERNO", "Error inesperado"));
+                .body(new ErrorDTO("ERROR_INTERNO",
+                        "No se pudo completar la operación por una condición inesperada del servidor. Revisá los datos cargados y reintentá."));
     }
 }

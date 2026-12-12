@@ -42,4 +42,21 @@ public class Opcion {
         this.ponderacion = ponderacion;
         this.texto = texto;
     }
+
+    public static Builder builder() {
+        return new Builder();
+    }
+
+    public static final class Builder {
+        private Long idPregunta;
+        private Integer ordenVisualizacion;
+        private Integer ponderacion;
+        private String texto;
+
+        public Builder idPregunta(Long idPregunta) { this.idPregunta = idPregunta; return this; }
+        public Builder ordenVisualizacion(Integer ordenVisualizacion) { this.ordenVisualizacion = ordenVisualizacion; return this; }
+        public Builder ponderacion(Integer ponderacion) { this.ponderacion = ponderacion; return this; }
+        public Builder texto(String texto) { this.texto = texto; return this; }
+        public Opcion build() { return new Opcion(idPregunta, ordenVisualizacion, ponderacion, texto); }
+    }
 }

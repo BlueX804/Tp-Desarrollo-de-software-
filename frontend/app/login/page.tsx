@@ -8,6 +8,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { emitirAlertaSonora } from "@/lib/alertaSonora";
 import { ApiError, apiPost } from "@/lib/http";
 import styles from "./login.module.css";
+import AvisoSistema from "@/components/AvisoSistema";
 
 const MAX_USUARIO = 15; // longitud máxima del LDAP (CU 01, reglas)
 const MAX_CONTRASENIA = 20;
@@ -34,8 +35,6 @@ export default function LoginPage() {
 
   function cerrarError() {
     setError(null);
-    setUsuario("");
-    setContrasenia("");
     usuarioRef.current?.focus();
   }
 
@@ -51,7 +50,7 @@ export default function LoginPage() {
       router.push("/");
     } catch (error) {
       if (error instanceof ApiError && (error.status === 401 || error.status === 400)) {
-        rechazar("El usuario o la contraseña no son válidos");
+        rechazar("No se pudo iniciar la sesión con los datos recibidos. Revisá usuario y contraseña.");
       } else {
         rechazar(error instanceof Error ? error.message : "No se pudo iniciar sesión");
       }
@@ -76,10 +75,7 @@ export default function LoginPage() {
         </div>
 
         {error && (
-          <div className={styles.aviso} role="alert">
-            {error}
-            <button type="button" onClick={cerrarError}>Cerrar</button>
-          </div>
+          <AvisoSistema mensaje={error} campos={["Usuario", "Contraseña"]} onClose={cerrarError} />
         )}
 
         <form onSubmit={ingresar} noValidate>
@@ -93,7 +89,7 @@ export default function LoginPage() {
               autoComplete="username"
               maxLength={MAX_USUARIO}
               value={usuario}
-              disabled={error !== null}
+              aria-invalid={error !== null}
               // el identificador siempre va en mayúsculas, sin importar bloqmayús
               onChange={(e) => setUsuario(e.target.value.toUpperCase())}
             />
@@ -107,11 +103,11 @@ export default function LoginPage() {
               autoComplete="current-password"
               maxLength={MAX_CONTRASENIA}
               value={contrasenia}
-              disabled={error !== null}
+              aria-invalid={error !== null}
               onChange={(e) => setContrasenia(e.target.value)}
             />
           </div>
-          <button type="submit" className={styles.boton} disabled={enviando || error !== null}>
+          <button type="submit" className={styles.boton} disabled={enviando}>
             {enviando ? "Ingresando…" : "Ingresar"}
           </button>
         </form>

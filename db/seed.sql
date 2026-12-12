@@ -70,7 +70,7 @@ FROM pregunta p
 CROSS JOIN (VALUES
     (1, 1, 'Insatisfecho'),
     (2, 3, 'Neutral'),
-    (3, 5, 'Satisfecho')
+    (3, 6, 'Satisfecho')
 ) AS ejemplo(orden, ponderacion, texto)
 WHERE p.nombre = 'Satisfacción de ejemplo'
   AND p.fecha_baja IS NULL

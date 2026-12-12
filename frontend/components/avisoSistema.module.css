@@ -1,0 +1,6 @@
+.aviso { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:14px; padding:12px 14px; border:1px solid #efc0bc; border-radius:6px; background:#fff4f3; color:#9c2f26; font-size:12px; line-height:1.45; }
+.aviso strong { font-size:12px; }
+.aviso ul { margin:6px 0 0; padding-left:18px; }
+.campos { margin:6px 0 0; font-weight:700; }
+.aviso button { flex:0 0 auto; width:30px; height:30px; border:0; border-radius:50%; background:transparent; color:#9c2f26; font-size:22px; line-height:1; cursor:pointer; }
+.aviso button:hover { background:#f8dedb; }

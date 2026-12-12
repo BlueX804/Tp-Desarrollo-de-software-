@@ -2,6 +2,8 @@ package com.capitalhumano.catalogo.dao;
 
 import com.capitalhumano.catalogo.Opcion;
 import java.util.List;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -25,6 +27,11 @@ public class OpcionDaoJpa implements OpcionDao {
     @Override
     public List<Opcion> buscarPorPregunta(Long idPregunta) {
         return repository.findByIdPreguntaOrderByOrdenVisualizacionAsc(idPregunta);
+    }
+
+    @Override
+    public Page<Opcion> buscarPorTexto(String texto, Pageable pageable) {
+        return repository.findByTextoContainingIgnoreCase(texto == null ? "" : texto.trim(), pageable);
     }
 
     @Override

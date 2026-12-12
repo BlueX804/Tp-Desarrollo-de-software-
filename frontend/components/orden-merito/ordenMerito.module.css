@@ -25,7 +25,8 @@
 .botonChico { min-height: 30px; padding: 0 12px; border-color: #cfe6e4; background: #f0f8f7; color: #187c77; font-size: 11px; }
 .botonChico:hover:not(:disabled) { background: #dff2ef; }
 
-.alerta { margin: 0 0 16px; padding: 12px 14px; border-radius: 6px; background: #fdd3d0; color: #a1261b; font-size: 13px; }
+.alerta { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin: 0 0 16px; padding: 12px 14px; border-radius: 6px; background: #fdd3d0; color: #a1261b; font-size: 13px; }
+.cerrarAlerta { flex:0 0 auto; width:28px; height:28px; border:0; border-radius:50%; background:transparent; color:#a1261b; font-size:21px; cursor:pointer; }
 
 .tablaWrap { overflow: auto; border: 1px solid #e7ebf0; border-radius: 6px; background: #fff; }
 .tabla { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; white-space: nowrap; }

@@ -4,7 +4,6 @@ import com.capitalhumano.common.NegocioException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -40,10 +39,15 @@ public class ServicioFactor {
     @Transactional(readOnly = true)
     public List<Integer> ordenesDisponibles(Long idCompetencia) {
         buscarCompetenciaActiva(idCompetencia);
-        Set<Integer> usados = factorDAO.findByCompetenciaIdOrderByNroOrdenAsc(idCompetencia).stream()
-                .map(Factor::getNroOrden)
-                .collect(Collectors.toSet());
-        int siguiente = usados.stream().mapToInt(Integer::intValue).max().orElse(0) + 1;
+        Set<Integer> usados = new java.util.HashSet<>();
+        int siguiente = 1;
+        for (Factor factor : factorDAO.findByCompetenciaIdOrderByNroOrdenAsc(idCompetencia)) {
+            Integer numero = factor.getNroOrden();
+            if (numero != null) {
+                usados.add(numero);
+                siguiente = Math.max(siguiente, numero + 1);
+            }
+        }
         return IntStream.rangeClosed(1, siguiente)
                 .filter(n -> !usados.contains(n))
                 .boxed()

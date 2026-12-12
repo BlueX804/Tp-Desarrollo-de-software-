@@ -55,7 +55,7 @@ export default function CandidatosPage() {
       if (respuesta.status === 403) {
         setPagina(null);
         setRequiereInicioSesion(false);
-        setError("No tenés autorización para consultar los candidatos.");
+        setError("No se pudo mostrar el listado de candidatos porque no hay una sesión activa. Iniciá sesión desde «Mi perfil» en la barra superior y luego reintentá.");
         return;
       }
       if (!respuesta.ok) throw new Error(`El servidor respondió con el estado ${respuesta.status}.`);

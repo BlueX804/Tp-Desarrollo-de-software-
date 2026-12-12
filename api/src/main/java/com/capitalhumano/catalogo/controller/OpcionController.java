@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequestMapping("/api/preguntas/{idPregunta}/opciones")
@@ -33,8 +34,9 @@ public class OpcionController {
     @ApiResponse(responseCode = "200", description = "Opciones ordenadas por orden de visualización")
     @ApiResponse(responseCode = "404", description = "Pregunta inexistente o dada de baja")
     public List<OpcionResponse> listar(
-            @Parameter(description = "Identificador de la pregunta") @PathVariable Long idPregunta) {
-        return opcionService.listar(idPregunta);
+            @Parameter(description = "Identificador de la pregunta") @PathVariable Long idPregunta,
+            @RequestParam(required = false, defaultValue = "asc") String direccion) {
+        return opcionService.listar(idPregunta, "desc".equalsIgnoreCase(direccion));
     }
 
     @PostMapping

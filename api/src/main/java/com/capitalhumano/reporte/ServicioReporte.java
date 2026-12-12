@@ -39,15 +39,51 @@ public class ServicioReporte {
     static final String SIN_CONTESTAR = "SIN_CONTESTAR";
 
     /** Mayor puntaje primero; ante empate, quien terminó antes; luego apellido y nombre. */
-    private static final Comparator<CuestionarioResultado> ORDEN_DE_MERITO = Comparator
-            .comparing(CuestionarioResultado::puntajeTotal, Comparator.nullsLast(Comparator.<Double>reverseOrder()))
-            .thenComparing(CuestionarioResultado::fechaFin, Comparator.nullsLast(Comparator.<LocalDateTime>naturalOrder()))
-            .thenComparing(CuestionarioResultado::apellido)
-            .thenComparing(CuestionarioResultado::nombre);
+    private static int compararPorMerito(CuestionarioResultado primero, CuestionarioResultado segundo) {
+        Double puntajePrimero = primero.puntajeTotal();
+        Double puntajeSegundo = segundo.puntajeTotal();
+        int porPuntaje;
+        if (puntajePrimero == null && puntajeSegundo == null) {
+            porPuntaje = 0;
+        } else if (puntajePrimero == null) {
+            porPuntaje = 1;
+        } else if (puntajeSegundo == null) {
+            porPuntaje = -1;
+        } else {
+            porPuntaje = Double.compare(puntajeSegundo.doubleValue(), puntajePrimero.doubleValue());
+        }
+        if (porPuntaje != 0) {
+            return porPuntaje;
+        }
+        LocalDateTime finPrimero = primero.fechaFin();
+        LocalDateTime finSegundo = segundo.fechaFin();
+        int porFecha;
+        if (finPrimero == null && finSegundo == null) {
+            porFecha = 0;
+        } else if (finPrimero == null) {
+            porFecha = 1;
+        } else if (finSegundo == null) {
+            porFecha = -1;
+        } else {
+            porFecha = finPrimero.compareTo(finSegundo);
+        }
+        if (porFecha != 0) {
+            return porFecha;
+        }
+        int porApellido = String.valueOf(primero.apellido()).compareToIgnoreCase(String.valueOf(segundo.apellido()));
+        if (porApellido != 0) {
+            return porApellido;
+        }
+        return String.valueOf(primero.nombre()).compareToIgnoreCase(String.valueOf(segundo.nombre()));
+    }
 
-    private static final Comparator<CuestionarioResultado> POR_APELLIDO = Comparator
-            .comparing(CuestionarioResultado::apellido)
-            .thenComparing(CuestionarioResultado::nombre);
+    private static int compararPorApellido(CuestionarioResultado primero, CuestionarioResultado segundo) {
+        int porApellido = String.valueOf(primero.apellido()).compareToIgnoreCase(String.valueOf(segundo.apellido()));
+        if (porApellido != 0) {
+            return porApellido;
+        }
+        return String.valueOf(primero.nombre()).compareToIgnoreCase(String.valueOf(segundo.nombre()));
+    }
 
     private final OrdenMeritoDao dao;
     private final CriterioMerito criterio;
@@ -129,12 +165,12 @@ public class ServicioReporte {
         return new ReporteOrdenMeritoDTO(
                 puesto.id(), puesto.codigo(), puesto.nombreEmpresa(), puesto.nombre(),
                 emitidoPor, LocalDateTime.now(reloj),
-                convertir(cuestionarios, completado.and(entraEnOrden), ORDEN_DE_MERITO),
-                convertir(cuestionarios, completado.and(entraEnOrden.negate()), ORDEN_DE_MERITO),
-                convertir(cuestionarios, conEstado(ACTIVO), POR_APELLIDO),
-                convertir(cuestionarios, conEstado(EN_PROCESO), POR_APELLIDO),
-                convertir(cuestionarios, conEstado(INCOMPLETO), POR_APELLIDO),
-                convertir(cuestionarios, conEstado(SIN_CONTESTAR), POR_APELLIDO));
+                convertir(cuestionarios, completado.and(entraEnOrden), ServicioReporte::compararPorMerito),
+                convertir(cuestionarios, completado.and(entraEnOrden.negate()), ServicioReporte::compararPorMerito),
+                convertir(cuestionarios, conEstado(ACTIVO), ServicioReporte::compararPorApellido),
+                convertir(cuestionarios, conEstado(EN_PROCESO), ServicioReporte::compararPorApellido),
+                convertir(cuestionarios, conEstado(INCOMPLETO), ServicioReporte::compararPorApellido),
+                convertir(cuestionarios, conEstado(SIN_CONTESTAR), ServicioReporte::compararPorApellido));
     }
 
     // ---------- privados ----------
