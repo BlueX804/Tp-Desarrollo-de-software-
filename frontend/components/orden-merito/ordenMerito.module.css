@@ -1,0 +1,64 @@
+/* CU 28: estructura de los wireframes (filtros, grilla, modal, reporte) con la paleta del resto del sistema. */
+.shell { min-height: 100vh; display: flex; background: #f4f6f9; color: #202a3b; font-family: Arial, Helvetica, sans-serif; }
+.main { min-width: 0; flex: 1; }
+.content { box-sizing: border-box; width: min(1180px, 100%); margin: 0 auto; padding: 38px; }
+.eyebrow { margin: 0 0 7px; color: #208e88; font-size: 10px; font-weight: 700; letter-spacing: .12em; }
+.titulo { margin: 0 0 22px; color: #1d2d42; font-size: 27px; letter-spacing: -.03em; }
+.panel { padding: 23px; margin-bottom: 20px; border: 1px solid #e1e7ee; border-radius: 8px; background: #fff; box-shadow: 0 2px 7px rgb(23 45 72 / 4%); }
+
+.filtros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 16px; align-items: end; }
+.campo { display: grid; gap: 6px; min-width: 0; }
+.campo label { color: #3a4a60; font-size: 12px; font-weight: 700; }
+.entrada { box-sizing: border-box; width: 100%; min-height: 38px; padding: 0 11px; border: 1px solid #cfd8e2; border-radius: 6px; background: #fff; color: #202a3b; font: inherit; font-size: 13px; }
+.entrada:focus { outline: 2px solid #27a6a1; outline-offset: 1px; }
+.invalido { border-color: #c0392b; }
+.ayuda { margin: 12px 0 0; color: #778397; font-size: 12px; }
+.ayudaError { color: #a43631; font-weight: 700; }
+.errorCampo { margin: 0; color: #c0392b; font-size: 12px; }
+
+.boton { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 18px; border: 1px solid transparent; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.boton:disabled { opacity: .5; cursor: not-allowed; }
+.botonPrimario { border-color: #197f7c; background: #197f7c; color: #fff; }
+.botonPrimario:hover:not(:disabled) { background: #146c69; }
+.botonGris { border-color: #d7e1ea; background: #f5f8fb; color: #354b62; }
+.botonGris:hover:not(:disabled) { background: #eaf1f6; }
+.botonChico { min-height: 30px; padding: 0 12px; border-color: #cfe6e4; background: #f0f8f7; color: #187c77; font-size: 11px; }
+.botonChico:hover:not(:disabled) { background: #dff2ef; }
+
+.alerta { margin: 0 0 16px; padding: 12px 14px; border-radius: 6px; background: #fdd3d0; color: #a1261b; font-size: 13px; }
+
+.tablaWrap { overflow: auto; border: 1px solid #e7ebf0; border-radius: 6px; background: #fff; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; white-space: nowrap; }
+.tabla th, .tabla td { padding: 11px 13px; border-bottom: 1px solid #edf0f4; }
+.tabla th { background: #1e2d42; color: #fff; font-size: 11px; font-weight: 700; }
+.tabla td { color: #43536a; }
+.tabla tr:last-child td { border-bottom: 0; }
+.num { text-align: right; }
+.vacia { padding: 26px; color: #7c899a; text-align: center; }
+.accion { text-align: right; }
+.soloLectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.paginador { display: flex; justify-content: center; gap: 6px; margin-top: 16px; }
+.paginador button { min-width: 32px; min-height: 32px; border: 1px solid #d7e1ea; border-radius: 6px; background: #fff; color: #354b62; font: inherit; font-size: 12px; cursor: pointer; }
+.paginador button:disabled { opacity: .4; cursor: not-allowed; }
+.paginador .actual { border-color: #197f7c; background: #197f7c; color: #fff; }
+.gap { align-self: center; color: #8490a1; }
+
+.fondoModal { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 20px; background: rgb(0 0 0 / 65%); }
+.modal { width: min(520px, 100%); padding: 26px; border-radius: 10px; background: #fff; box-shadow: 0 18px 60px rgb(15 31 48 / 25%); }
+.modal h2 { margin: 0 0 8px; color: #1d2d42; font-size: 20px; }
+.modal p { margin: 0 0 16px; color: #43536a; font-size: 13px; }
+.accionesModal { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+.datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 24px; margin: 0 0 22px; }
+.datos dt { color: #8290a0; font-size: 11px; }
+.datos dd { margin: 3px 0 0; color: #1d2d42; font-size: 14px; font-weight: 700; }
+.subtitulo { margin: 24px 0 10px; color: #25364b; font-size: 14px; }
+.pie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; }
+
+@media (max-width: 900px) { .filtros { grid-template-columns: 1fr; } .content { padding: 22px; } }
+@media print {
+  .noImprimir, .pie { display: none !important; }
+  .shell { display: block; background: #fff; }
+  .content { padding: 0; }
+}
