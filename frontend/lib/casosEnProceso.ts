@@ -17,12 +17,6 @@ export const CASOS_EN_PROCESO = [
   { codigo: "CU016", slug: "cu016", area: "parametros", titulo: "Gestión de factores", descripcion: "Consulta y administración de los factores asociados a competencias." },
   { codigo: "CU018", slug: "cu018", area: "parametros", titulo: "Modificar factor", descripcion: "Edición de los datos de un factor existente." },
   { codigo: "CU019", slug: "cu019", area: "parametros", titulo: "Dar de baja un factor", descripcion: "Confirmación de la baja de un factor existente." },
-  { codigo: "CU020", slug: "cu020", area: "parametros", titulo: "Gestionar preguntas", descripcion: "Búsqueda, listado y administración de las preguntas del sistema." },
-  { codigo: "CU021", slug: "cu021", area: "parametros", titulo: "Dar de alta pregunta", descripcion: "Carga de una pregunta, su competencia, factor y opciones de respuesta." },
-  { codigo: "CU022", slug: "cu022", area: "parametros", titulo: "Modificar pregunta", descripcion: "Edición de los datos y las opciones de una pregunta existente." },
-  { codigo: "CU023", slug: "cu023", area: "parametros", titulo: "Dar de baja una pregunta", descripcion: "Confirmación de la baja de una pregunta existente." },
-  { codigo: "CU025", slug: "cu025", area: "evaluaciones", titulo: "Evaluar a un candidato", descripcion: "Selección de candidatos y configuración de una evaluación para un puesto." },
-  { codigo: "CU026", slug: "cu026", area: "evaluaciones", titulo: "Completar cuestionario", descripcion: "Cuestionario del candidato con instrucciones, tiempo y validación de respuestas." },
   { codigo: "CU027", slug: "cu027", area: "reportes", titulo: "Emitir reporte comparativo", descripcion: "Comparación de resultados por candidato, puesto y competencia." },
   { codigo: "CU028", slug: "cu028", area: "reportes", titulo: "Emitir orden de mérito", descripcion: "Búsqueda de puestos, selección de evaluaciones y emisión del orden de mérito." },
   { codigo: "CU030", slug: "cu030", area: "parametros", titulo: "Modificar opción de respuesta", descripcion: "Edición de una opción de respuesta existente." },
@@ -38,5 +32,6 @@ export function buscarCasoEnProceso(slug: string): CasoEnProceso | undefined {
 }
 
 export function rutaCasoEnProceso(caso: CasoEnProceso): string {
-  return caso.codigo === "CU028" ? "/orden-meritos" : `/funcionalidades-en-proceso/${caso.slug}`;
+  if (caso.codigo === "CU028") return "/orden-meritos";
+  return `/funcionalidades-en-proceso/${caso.slug}`;
 }

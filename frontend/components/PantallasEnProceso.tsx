@@ -319,13 +319,8 @@ function DetalleCaso({ caso }: { caso: CasoEnProceso }) {
       <AvisoEnProceso />
       {caso.codigo === "CU028" && <VistaOrdenMerito />}
       {caso.codigo === "CU008" && <VistaGestionPuestos />}
-      {caso.codigo === "CU020" && <VistaGestionPreguntas />}
-      {caso.codigo === "CU021" && <VistaAltaPregunta />}
-      {caso.codigo === "CU023" && <VistaBajaPregunta />}
-      {caso.codigo === "CU025" && <VistaEvaluarCandidato />}
-      {caso.codigo === "CU026" && <VistaCompletarCuestionario />}
       {caso.codigo === "CU027" && <VistaReporteComparativo />}
-      {!["CU008", "CU020", "CU021", "CU023", "CU025", "CU026", "CU027", "CU028"].includes(caso.codigo) && (
+      {!["CU008", "CU027", "CU028"].includes(caso.codigo) && (
         <section className={styles.genericPreview}>
           <span className={styles.genericIcon} aria-hidden="true">◷</span>
           <div>
