@@ -18,7 +18,7 @@ export class ApiError extends Error {
 }
 
 type CuerpoError = { codigo?: string; mensaje?: string; detalles?: string[] } | null;
-type Metodo = "GET" | "POST";
+type Metodo = "GET" | "POST" | "PUT" | "DELETE";
 
 /** Convierte cualquier valor capturado en un catch en un mensaje legible. */
 export function mensajeDeError(error: unknown, alternativo = "Ocurrió un error inesperado"): string {
@@ -62,3 +62,5 @@ async function pedir<T>(metodo: Metodo, ruta: string, cuerpo?: unknown): Promise
 
 export const apiGet = <T>(ruta: string) => pedir<T>("GET", ruta);
 export const apiPost = <T>(ruta: string, cuerpo?: unknown) => pedir<T>("POST", ruta, cuerpo);
+export const apiPut = <T>(ruta: string, cuerpo?: unknown) => pedir<T>("PUT", ruta, cuerpo);
+export const apiDelete = <T = void>(ruta: string) => pedir<T>("DELETE", ruta);

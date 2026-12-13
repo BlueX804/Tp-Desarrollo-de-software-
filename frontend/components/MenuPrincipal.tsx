@@ -19,6 +19,7 @@ const ENLACES_PARAMETROS: EnlaceMenu[] = [
   { href: "/puestos/nuevo", etiqueta: "Dar de alta puesto" },
   { href: "/competencias/nueva", etiqueta: "Dar de alta competencia" },
   { href: "/factores/nuevo", etiqueta: "Dar de alta factor" },
+  { href: "/preguntas", etiqueta: "Gestionar preguntas" },
   { href: "/preguntas/opciones", etiqueta: "Opciones de respuesta" },
 ];
 

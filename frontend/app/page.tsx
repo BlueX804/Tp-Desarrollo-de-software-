@@ -56,7 +56,7 @@ export default function Home() {
             <TarjetaAcceso href="/competencias/nueva" icono="+" titulo="Dar de alta competencia" descripcion="Registrá una competencia nueva." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu016" icono="◈" titulo="Factores" descripcion="Vista prevista de gestión de factores." />
             <TarjetaAcceso href="/factores/nuevo" icono="+" titulo="Dar de alta factor" descripcion="Registrá un factor nuevo para una competencia." />
-            <TarjetaAcceso href="/funcionalidades-en-proceso/cu020" icono="?" titulo="Preguntas" descripcion="Buscá y administrá preguntas del sistema." />
+            <TarjetaAcceso href="/preguntas" icono="?" titulo="Preguntas" descripcion="Buscá, dá de alta, modificá y eliminá preguntas." />
             <TarjetaAcceso href="/preguntas/opciones" icono="☷" titulo="Opciones de respuesta" descripcion="Consultá y agregá opciones a una pregunta." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu033" icono="✧" titulo="Generar pregunta con IA" descripcion="Vista prevista de asistencia para crear preguntas." />
           </section>

@@ -123,85 +123,6 @@ function VistaGestionPuestos() {
   );
 }
 
-function VistaGestionPreguntas() {
-  return (
-    <section className={styles.preview} aria-label="Vista previa de gestión de preguntas">
-      <div className={styles.previewHeading}>
-        <div><h2>Preguntas</h2><p>Filtrá las preguntas por competencia, factor o nombre.</p></div>
-        <span className={styles.previewTag}>Vista previa</span>
-      </div>
-      <fieldset className={styles.disabledForm} disabled aria-label="Filtros de preguntas previstos">
-        <div className={styles.filters}>
-          <label>Competencia<input placeholder="Seleccionar competencia" /></label>
-          <label>Factor<input placeholder="Seleccionar factor" /></label>
-          <label>Pregunta<input placeholder="Nombre de la pregunta" /></label>
-        </div>
-        <div className={styles.buttons}>
-          <button className={styles.primaryButton} type="button">Buscar</button>
-          <button className={styles.secondaryButton} type="button">Limpiar</button>
-          <button className={styles.secondaryButton} type="button">Nueva pregunta</button>
-        </div>
-      </fieldset>
-      <div className={styles.tableWrap}>
-        <table><thead><tr><th>Pregunta</th><th>Competencia</th><th>Factor</th><th>Acciones</th></tr></thead>
-          <tbody><tr><td className={styles.emptyCell} colSpan={4}>Las preguntas aparecerán al habilitarse la búsqueda.</td></tr></tbody>
-        </table>
-      </div>
-      <p className={styles.previewFootnote}>La edición, la baja y la paginación forman parte del flujo previsto.</p>
-    </section>
-  );
-}
-
-function VistaAltaPregunta() {
-  return (
-    <section className={styles.preview} aria-label="Vista previa de alta de pregunta">
-      <div className={styles.previewHeading}>
-        <div><h2>Nueva pregunta</h2><p>Asociá la pregunta a una competencia y a un factor.</p></div>
-        <span className={styles.previewTag}>Vista previa</span>
-      </div>
-      <fieldset className={styles.disabledForm} disabled aria-label="Formulario de pregunta previsto">
-        <div className={styles.filters}>
-          <label>Competencia<input placeholder="Seleccionar competencia" /></label>
-          <label>Factor<input placeholder="Seleccionar factor" /></label>
-          <label>Nombre<input placeholder="Nombre de la pregunta" /></label>
-          <label className={styles.fullWidth}>Enunciado<textarea rows={3} placeholder="Escribí el texto de la pregunta" /></label>
-          <label className={styles.fullWidth}>Descripción<textarea rows={2} placeholder="Descripción opcional" /></label>
-          <label>Tipo de respuesta<input placeholder="Seleccionar tipo" /></label>
-        </div>
-        <div className={styles.tableHeading}>
-          <div><h3>Opciones de respuesta</h3><p>Para opción simple, las ponderaciones deben sumar 10.</p></div>
-          <button className={styles.secondaryButton} type="button">Agregar opción</button>
-        </div>
-        <div className={styles.tableWrap}>
-          <table><thead><tr><th>Opción</th><th>Ponderación</th><th>Acción</th></tr></thead>
-            <tbody><tr><td className={styles.emptyCell} colSpan={3}>Agregá las opciones que correspondan.</td></tr></tbody>
-          </table>
-        </div>
-        <div className={styles.buttons}>
-          <button className={styles.secondaryButton} type="button">Cancelar</button>
-          <button className={styles.primaryButton} type="button">Aceptar</button>
-        </div>
-      </fieldset>
-    </section>
-  );
-}
-
-function VistaBajaPregunta() {
-  return (
-    <section className={`${styles.preview} ${styles.confirmationPreview}`} aria-label="Vista previa de confirmación de baja">
-      <span className={styles.confirmationIcon} aria-hidden="true">!</span>
-      <span className={styles.previewTag}>Vista previa</span>
-      <h2>Dar de baja pregunta</h2>
-      <p>Se mostrará una confirmación antes de dar de baja la pregunta seleccionada.</p>
-      <div className={styles.confirmationBox}>¿Confirmás que querés dar de baja esta pregunta?</div>
-      <div className={styles.buttons}>
-        <button className={styles.secondaryButton} type="button" disabled>Cancelar</button>
-        <button className={styles.dangerButton} type="button" disabled>Confirmar baja</button>
-      </div>
-    </section>
-  );
-}
-
 function VistaEvaluarCandidato() {
   return (
     <section className={styles.preview} aria-label="Vista previa de evaluación de candidato">
@@ -319,13 +240,10 @@ function DetalleCaso({ caso }: { caso: CasoEnProceso }) {
       <AvisoEnProceso />
       {caso.codigo === "CU028" && <VistaOrdenMerito />}
       {caso.codigo === "CU008" && <VistaGestionPuestos />}
-      {caso.codigo === "CU020" && <VistaGestionPreguntas />}
-      {caso.codigo === "CU021" && <VistaAltaPregunta />}
-      {caso.codigo === "CU023" && <VistaBajaPregunta />}
       {caso.codigo === "CU025" && <VistaEvaluarCandidato />}
       {caso.codigo === "CU026" && <VistaCompletarCuestionario />}
       {caso.codigo === "CU027" && <VistaReporteComparativo />}
-      {!["CU008", "CU020", "CU021", "CU023", "CU025", "CU026", "CU027", "CU028"].includes(caso.codigo) && (
+      {!["CU008", "CU025", "CU026", "CU027", "CU028"].includes(caso.codigo) && (
         <section className={styles.genericPreview}>
           <span className={styles.genericIcon} aria-hidden="true">◷</span>
           <div>
