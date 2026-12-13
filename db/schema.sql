@@ -1,7 +1,9 @@
 CREATE TABLE consultor (
     id              BIGSERIAL PRIMARY KEY,
     nombre_usuario  VARCHAR(50)  NOT NULL UNIQUE,
-    contrasenia     VARCHAR(255) NOT NULL          -- hash (BCrypt)
+    contrasenia     VARCHAR(255) NOT NULL,         -- hash (BCrypt)
+    rol             VARCHAR(20)   NOT NULL DEFAULT 'CONSULTOR'
+                    CHECK (rol IN ('ADMIN', 'CONSULTOR', 'CANDIDATO'))
 );
 
 CREATE TABLE mensaje_chat (

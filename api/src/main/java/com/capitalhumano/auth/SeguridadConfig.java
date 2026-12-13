@@ -26,8 +26,10 @@ public class SeguridadConfig {
                 .cors(cors -> {})
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers("/api/auth/yo").authenticated()
+                        .requestMatchers("/api/cuestionarios/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                        .requestMatchers("/api/**").hasRole("CONSULTOR")
+                        .requestMatchers("/api/**").hasAnyRole("CONSULTOR", "ADMIN")
                         .anyRequest().denyAll())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((request, response, exception) -> {

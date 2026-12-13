@@ -21,4 +21,7 @@ public class Consultor {
 
     @Column(nullable = false)
     private String contrasenia;
+
+    @Column(nullable = false, length = 20)
+    private String rol = "CONSULTOR";
 }
