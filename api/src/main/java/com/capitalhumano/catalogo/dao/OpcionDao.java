@@ -11,4 +11,6 @@ public interface OpcionDao {
     List<Opcion> buscarPorPregunta(Long idPregunta);
     Page<Opcion> buscarPorTexto(String texto, Pageable pageable);
     Opcion guardar(Opcion opcion);
+    Opcion buscarPorId(Long id);
+    void eliminar(Long id);
 }

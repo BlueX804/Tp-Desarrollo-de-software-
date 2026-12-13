@@ -91,7 +91,7 @@ La pantalla está en <http://localhost:3000/candidatos/importar> y la API en `PO
 La ruta requiere autenticación de consultor (CU01). Para probarla con curl en PowerShell, primero obtené la cookie de sesión y luego adjuntala a la carga:
 
 ```powershell
-$login = @{ usuario = "ADMIN"; contrasenia = "admin123" } | ConvertTo-Json -Compress
+$login = @{ usuario = "ADMIN"; contrasenia = "Admin2026!" } | ConvertTo-Json -Compress
 curl.exe -c cookies.txt -H "Content-Type: application/json" -d $login http://localhost:8080/api/auth/login
 curl.exe -b cookies.txt -F "archivo=@db/candidatos_ejemplo.csv" http://localhost:8080/api/candidatos/importar
 ```
@@ -128,6 +128,96 @@ La pantalla está en <http://localhost:3000/preguntas/opciones>. Ingresá el ID 
 La entidad `Pregunta` todavía pertenece al CU20–23. Hasta que ese módulo incorpore su mapeo JPA, `Opcion` conserva el `idPregunta` escalar y el DAO comprueba la pregunta activa con una consulta sobre `pregunta`. No se agregaron reglas de cantidad de opciones por tipo, porque el esquema actual no las define.
 
 El seed agrega una competencia, un factor y una pregunta de demostración con opciones, además de candidatos de ejemplo. Para ver endpoints y reglas: [CU24/CU29 — Opciones de respuesta](docs/cu24-cu29-opciones.md).
+
+## CUs implementados en frontend
+
+Las rutas principales mínimas de la entrega están disponibles en:
+
+- CU01: `http://localhost:3000/login`
+- CU06: `http://localhost:3000/candidatos/importar`
+- CU09: `http://localhost:3000/puestos/nuevo`
+- CU20–CU23: `http://localhost:3000/preguntas`
+- CU24/CU29: `http://localhost:3000/preguntas/opciones`
+- CU25: `http://localhost:3000/evaluaciones/nueva`
+- CU26: `http://localhost:3000/cuestionarios`
+- CU28: `http://localhost:3000/orden-meritos`
+
+## Endpoints principales
+
+```http
+POST /api/auth/login
+POST /api/candidatos/importar
+GET  /api/candidatos
+POST /api/puestos
+GET  /api/preguntas
+POST /api/preguntas
+PUT  /api/preguntas/{id}
+DELETE /api/preguntas/{id}
+GET  /api/preguntas/{idPregunta}/opciones
+POST /api/preguntas/{idPregunta}/opciones
+GET  /api/opciones
+POST /api/evaluaciones
+GET  /api/cuestionarios/acceso/{clave}
+POST /api/cuestionarios/{clave}/iniciar
+POST /api/cuestionarios/{clave}/completar
+GET  /api/reportes/orden-merito/filtros
+GET  /api/reportes/orden-merito/puestos
+GET  /api/reportes/orden-merito/puestos/{idPuesto}/reporte
+```
+
+Ejemplo de login:
+
+```powershell
+$login = @{ usuario = "ADMIN"; contrasenia = "Admin2026!" } | ConvertTo-Json -Compress
+curl.exe -c cookies.txt -H "Content-Type: application/json" -d $login http://localhost:8080/api/auth/login
+```
+
+### Usuarios locales
+
+El seed crea cinco cuentas nuevas. Cambialas al desplegar fuera de un entorno local.
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `ADMIN` | `Admin2026!` | ADMIN |
+| `CONSULTOR1` | `Consul2026!` | CONSULTOR |
+| `CONSULTOR2` | `Consulta2026!` | CONSULTOR |
+| `CANDIDATO1` | `Candidato2026!` | CANDIDATO |
+| `CANDIDATO2` | `Candidato2026!` | CANDIDATO |
+
+Ejemplo CU29:
+
+```powershell
+curl.exe -b cookies.txt -X POST http://localhost:8080/api/preguntas/1/opciones `
+  -H "Content-Type: application/json" `
+  -d '{\"ordenVisualizacion\":4,\"ponderacion\":4,\"texto\":\"Siempre\"}'
+```
+
+Ejemplo CU25:
+
+```powershell
+curl.exe -b cookies.txt -X POST http://localhost:8080/api/evaluaciones `
+  -H "Content-Type: application/json" `
+  -d '{\"idPuesto\":1,\"idCandidato\":1,\"codigo\":\"EVAL-001\",\"duracionEnMinutos\":60,\"cantPreguntasPorBloque\":10}'
+```
+
+Ejemplo CU26:
+
+```powershell
+curl.exe http://localhost:8080/api/cuestionarios/acceso/EV-DEMO-001
+curl.exe -X POST http://localhost:8080/api/cuestionarios/EV-DEMO-001/iniciar
+curl.exe -X POST http://localhost:8080/api/cuestionarios/EV-DEMO-001/completar `
+  -H "Content-Type: application/json" `
+  -d '{\"puntajeTotal\":8.5}'
+```
+
+## Patrones de diseño implementados
+
+- **DAO:** contratos y adaptadores JPA separan la persistencia de los servicios, por ejemplo `CandidatoDao/CandidatoDaoJpa`, `OpcionDao/OpcionDaoJpa`, `OrdenMeritoDao/OrdenMeritoDaoJpa` y repositorios Spring Data.
+- **DTO:** las entradas y respuestas HTTP están aisladas de las entidades JPA mediante records como `AltaPreguntaDTO`, `AltaEvaluacionDTO`, `OpcionResponse` y `ResumenImportacion`.
+- **Builder:** [Opcion.java](/api/src/main/java/com/capitalhumano/catalogo/Opcion.java) construye opciones de respuesta mediante un Builder configurable.
+- **Strategy:** [LectorCandidatos.java](/api/src/main/java/com/capitalhumano/candidato/csv/LectorCandidatos.java) define la estrategia de lectura CSV y `LectorCandidatosCsv` su implementación UTF-8.
+
+La lógica de negocio no usa objetos de presentación y las pantallas Next.js consumen las rutas HTTP de Spring Boot.
 
 ## Compilar y probar
 

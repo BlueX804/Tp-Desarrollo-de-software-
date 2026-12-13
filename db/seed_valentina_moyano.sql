@@ -1,8 +1,10 @@
 -- Datos propios de Valentina Moyano (CU 06, CU 24 y CU 29).
 
-INSERT INTO consultor (nombre_usuario, contrasenia)
-VALUES ('VALENTINA_MOYANO', '$2a$10$skMeJCo/Sza/K2qflKc1BuIFpDRUJoxILz8L9pkn.3XPbPB00rKBi')
-ON CONFLICT (nombre_usuario) DO NOTHING;
+INSERT INTO consultor (nombre_usuario, contrasenia, rol)
+VALUES ('VALENTINA_MOYANO', '$2b$10$JEp22HGNPg8Ay5JqUjOdbedTeem1SxSB1YGQMF8kswXUJgEQw/mXa', 'CONSULTOR')
+ON CONFLICT (nombre_usuario) DO UPDATE
+SET contrasenia = EXCLUDED.contrasenia,
+    rol = EXCLUDED.rol;
 
 INSERT INTO competencia (codigo, nombre, descripcion, tipo)
 VALUES ('VM-COMP-01', 'ANALISIS DE SISTEMAS', 'COMPETENCIA TECNICA DE VALENTINA MOYANO', 'TECNICA')

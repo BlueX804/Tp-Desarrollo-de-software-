@@ -20,26 +20,36 @@ function Reporte() {
   const idPuesto = Number(params.idPuesto);
   const idEvaluacion = evaluacion && evaluacion !== "todas" ? Number(evaluacion) : undefined;
 
-  const [reporte, setReporte] = useState<ReporteOrdenMerito | null>(null);
-  const [error, setError] = useState<{ error: unknown; mensaje: string } | null>(null);
+  const parametrosValidos =
+    Number.isInteger(idPuesto) && (idEvaluacion === undefined || Number.isInteger(idEvaluacion));
+  // Cada respuesta guarda a qué puesto/evaluación pertenece: si cambian los parámetros,
+  // la respuesta anterior deja de mostrarse sin tener que limpiar el estado dentro del efecto.
+  const clave = `${idPuesto}-${idEvaluacion ?? "todas"}`;
+  const [resultado, setResultado] = useState<{
+    clave: string;
+    reporte: ReporteOrdenMerito | null;
+    error: { error: unknown; mensaje: string } | null;
+  } | null>(null);
   const [imprimiendo, setImprimiendo] = useState(false);
 
   useEffect(() => {
-    if (!Number.isInteger(idPuesto) || (idEvaluacion !== undefined && !Number.isInteger(idEvaluacion))) {
-      setError({ error: null, mensaje: "El puesto o la evaluación indicados no son válidos." });
-      return;
-    }
+    if (!parametrosValidos) return;
     let cancelado = false;
-    setReporte(null);
-    setError(null);
     ordenMeritoApi
       .reporte(idPuesto, idEvaluacion)
-      .then((datos) => !cancelado && setReporte(datos))
-      .catch((e: unknown) => !cancelado && setError({ error: e, mensaje: mensajeDeError(e) }));
+      .then((datos) => !cancelado && setResultado({ clave, reporte: datos, error: null }))
+      .catch((e: unknown) => !cancelado
+        && setResultado({ clave, reporte: null, error: { error: e, mensaje: mensajeDeError(e) } }));
     return () => {
       cancelado = true;
     };
-  }, [idPuesto, idEvaluacion]);
+  }, [parametrosValidos, idPuesto, idEvaluacion, clave]);
+
+  const actual = resultado?.clave === clave ? resultado : null;
+  const reporte = actual?.reporte ?? null;
+  const error = parametrosValidos
+    ? actual?.error ?? null
+    : { error: null, mensaje: "El puesto o la evaluación indicados no son válidos." };
 
   // Al imprimir se muestran todas las filas, no sólo la página actual de cada tabla.
   useEffect(() => {

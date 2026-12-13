@@ -22,7 +22,13 @@ public class ConsultorUserDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException(usuario));
         return User.withUsername(consultor.getNombreUsuario())
                 .password(consultor.getContrasenia())
-                .roles("CONSULTOR")
+                .roles(normalizarRol(consultor.getRol()))
                 .build();
+    }
+
+    private String normalizarRol(String rol) {
+        if ("ADMIN".equalsIgnoreCase(rol)) return "ADMIN";
+        if ("CANDIDATO".equalsIgnoreCase(rol)) return "CANDIDATO";
+        return "CONSULTOR";
     }
 }

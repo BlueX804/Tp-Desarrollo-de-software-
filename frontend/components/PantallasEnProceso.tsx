@@ -123,67 +123,6 @@ function VistaGestionPuestos() {
   );
 }
 
-function VistaEvaluarCandidato() {
-  return (
-    <section className={styles.preview} aria-label="Vista previa de evaluación de candidato">
-      <div className={styles.previewHeading}>
-        <div><h2>Preparar evaluación</h2><p>Seleccioná el puesto y los candidatos que participarán.</p></div>
-        <span className={styles.previewTag}>Vista previa</span>
-      </div>
-      <fieldset className={styles.disabledForm} disabled aria-label="Configuración de evaluación prevista">
-        <div className={styles.filters}>
-          <label>Empresa<input placeholder="Seleccionar empresa" /></label>
-          <label>Puesto o función<input placeholder="Seleccionar puesto" /></label>
-          <label>Evaluación<input placeholder="Nombre de la evaluación" /></label>
-        </div>
-        <div className={styles.evaluationColumns}>
-          <div className={styles.selectionPanel}>
-            <h3>Candidatos disponibles</h3>
-            <div className={styles.placeholderRow}>Buscar y seleccionar candidatos</div>
-            <div className={styles.placeholderRow}>Los candidatos disponibles aparecerán acá.</div>
-          </div>
-          <div className={styles.selectionPanel}>
-            <h3>Datos del puesto</h3>
-            <div className={styles.placeholderRow}>Empresa y competencias requeridas</div>
-            <p className={styles.previewFootnote}>Se informarán las condiciones para iniciar la evaluación.</p>
-          </div>
-        </div>
-        <div className={styles.buttons}>
-          <button className={styles.secondaryButton} type="button">Cancelar</button>
-          <button className={styles.primaryButton} type="button">Iniciar evaluación</button>
-        </div>
-      </fieldset>
-      <p className={styles.previewFootnote}>El flujo podrá informar cuestionarios activos o competencias que no cumplan las condiciones de evaluación.</p>
-    </section>
-  );
-}
-
-function VistaCompletarCuestionario() {
-  return (
-    <section className={styles.preview} aria-label="Vista previa del cuestionario">
-      <div className={styles.previewHeading}>
-        <div><h2>Cuestionario de evaluación</h2><p>Vista prevista para el candidato.</p></div>
-        <span className={styles.previewTag}>Vista previa</span>
-      </div>
-      <div className={styles.questionnaireIntro}>
-        <h3>Antes de comenzar</h3>
-        <p>Leé las instrucciones de la evaluación. El cuestionario tendrá tiempo limitado y las respuestas requeridas deberán completarse.</p>
-        <div className={styles.timer}>Tiempo disponible: --:--</div>
-        <button className={styles.primaryButton} type="button" disabled>Comenzar cuestionario</button>
-      </div>
-      <div className={styles.questionBlock}>
-        <div className={styles.tableHeading}><div><h3>Bloque de preguntas</h3><p>Pregunta de ejemplo · respuesta obligatoria</p></div><span className={styles.status}>No iniciado</span></div>
-        <div className={styles.placeholderRow}>El enunciado y las opciones de respuesta aparecerán durante la evaluación.</div>
-        <div className={styles.buttons}>
-          <button className={styles.secondaryButton} type="button" disabled>Anterior</button>
-          <button className={styles.primaryButton} type="button" disabled>Siguiente</button>
-        </div>
-      </div>
-      <p className={styles.previewFootnote}>El cierre y los avisos por tiempo agotado o respuestas incompletas estarán disponibles en la versión funcional.</p>
-    </section>
-  );
-}
-
 function VistaReporteComparativo() {
   return (
     <section className={styles.preview} aria-label="Vista previa del reporte comparativo">
@@ -240,10 +179,8 @@ function DetalleCaso({ caso }: { caso: CasoEnProceso }) {
       <AvisoEnProceso />
       {caso.codigo === "CU028" && <VistaOrdenMerito />}
       {caso.codigo === "CU008" && <VistaGestionPuestos />}
-      {caso.codigo === "CU025" && <VistaEvaluarCandidato />}
-      {caso.codigo === "CU026" && <VistaCompletarCuestionario />}
       {caso.codigo === "CU027" && <VistaReporteComparativo />}
-      {!["CU008", "CU025", "CU026", "CU027", "CU028"].includes(caso.codigo) && (
+      {!["CU008", "CU027", "CU028"].includes(caso.codigo) && (
         <section className={styles.genericPreview}>
           <span className={styles.genericIcon} aria-hidden="true">◷</span>
           <div>

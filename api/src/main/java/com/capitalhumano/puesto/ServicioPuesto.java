@@ -33,6 +33,15 @@ public class ServicioPuesto {
         return empresaDAO.findByFechaBajaIsNullOrderByNombreAsc().stream().map(EmpresaDTO::desde).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<PuestoDetalleDTO> listarPuestos() {
+        return puestoDAO.findAll().stream()
+                .filter(puesto -> puesto.getFechaBaja() == null)
+                .sorted((primero, segundo) -> primero.getNombre().compareToIgnoreCase(segundo.getNombre()))
+                .map(PuestoDetalleDTO::desde)
+                .toList();
+    }
+
     /** CU 09: alta de puesto con sus características (competencias + ponderación deseada). */
     @Transactional
     public PuestoDetalleDTO darDeAltaPuesto(AltaPuestoDTO datos) {

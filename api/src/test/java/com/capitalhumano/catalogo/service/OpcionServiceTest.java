@@ -96,7 +96,6 @@ class OpcionServiceTest {
     @Test
     void rechazaPonderacionQueSuperaDiezPuntos() {
         when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
-        when(opcionDao.existeOrdenVisualizacion(ID_PREGUNTA, 3)).thenReturn(false);
         when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
                 new Opcion(ID_PREGUNTA, 1, 6, "Nunca"),
                 new Opcion(ID_PREGUNTA, 2, 3, "A veces")));
@@ -104,14 +103,15 @@ class OpcionServiceTest {
         assertThatThrownBy(() -> opcionService.crear(ID_PREGUNTA,
                 new AltaOpcionRequest(3, 2, "Siempre")))
                 .isInstanceOf(com.capitalhumano.common.NegocioException.class)
-                .hasMessageContaining("quedan 1 puntos");
+                .hasMessageContaining("ponderación 0")
+                .hasMessageContaining("Puntos disponibles: 1");
 
         verify(opcionDao, never()).guardar(any(Opcion.class));
     }
 
     @Test
     void buscaOpcionesEnLotesDeCinco() {
-        when(opcionDao.buscarPorTexto(eq("siempre"), org.mockito.ArgumentMatchers.any(Pageable.class)))
+        when(opcionDao.buscarPorTexto(eq("siempre"), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(
                         new Opcion(ID_PREGUNTA, 1, 10, "Siempre"))));
 
@@ -125,12 +125,75 @@ class OpcionServiceTest {
         when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
         when(opcionDao.existeOrdenVisualizacion(ID_PREGUNTA, 2)).thenReturn(false);
         when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
-                new Opcion(ID_PREGUNTA, 1, 4, "Nunca")));
+                new Opcion(ID_PREGUNTA, 1, 6, "Nunca")));
         when(opcionDao.guardar(any(Opcion.class)))
                 .thenThrow(new DataIntegrityViolationException("orden duplicado por concurrencia"));
 
         assertThatThrownBy(() -> opcionService.crear(ID_PREGUNTA,
                 new AltaOpcionRequest(2, 4, "A veces")))
                 .isInstanceOf(OrdenOpcionDuplicadoException.class);
+    }
+
+    @Test
+    void modificaUnaOpcionSinCambiarLaSumaFinal() {
+        Opcion opcion = new Opcion(ID_PREGUNTA, 2, 3, "A veces");
+        java.lang.reflect.Field idField = null;
+        try {
+            idField = Opcion.class.getDeclaredField("id");
+            idField.setAccessible(true);
+            idField.set(opcion, 20L);
+        } catch (ReflectiveOperationException ex) {
+            throw new AssertionError(ex);
+        }
+        Opcion otra = new Opcion(ID_PREGUNTA, 1, 7, "Nunca");
+        try {
+            idField = Opcion.class.getDeclaredField("id");
+            idField.setAccessible(true);
+            idField.set(otra, 21L);
+        } catch (ReflectiveOperationException ex) {
+            throw new AssertionError(ex);
+        }
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
+        when(opcionDao.buscarPorId(20L)).thenReturn(opcion);
+        when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(
+                otra,
+                opcion));
+        when(opcionDao.guardar(any(Opcion.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        var respuesta = opcionService.modificar(ID_PREGUNTA, 20L,
+                new AltaOpcionRequest(2, 3, "Casi siempre"));
+
+        assertThat(respuesta.texto()).isEqualTo("Casi siempre");
+        verify(opcionDao).guardar(opcion);
+    }
+
+    @Test
+    void rechazaBajaSiQuedariaUnaSumaIncompleta() {
+        Opcion opcion = new Opcion(ID_PREGUNTA, 1, 6, "Nunca");
+        java.lang.reflect.Field idField = null;
+        try {
+            idField = Opcion.class.getDeclaredField("id");
+            idField.setAccessible(true);
+            idField.set(opcion, 20L);
+        } catch (ReflectiveOperationException ex) {
+            throw new AssertionError(ex);
+        }
+        Opcion restante = new Opcion(ID_PREGUNTA, 2, 3, "A veces");
+        try {
+            java.lang.reflect.Field restanteId = Opcion.class.getDeclaredField("id");
+            restanteId.setAccessible(true);
+            restanteId.set(restante, 21L);
+        } catch (ReflectiveOperationException ex) {
+            throw new AssertionError(ex);
+        }
+        when(opcionDao.existePreguntaActiva(ID_PREGUNTA)).thenReturn(true);
+        when(opcionDao.buscarPorId(20L)).thenReturn(opcion);
+        when(opcionDao.buscarPorPregunta(ID_PREGUNTA)).thenReturn(List.of(opcion, restante));
+
+        assertThatThrownBy(() -> opcionService.eliminar(ID_PREGUNTA, 20L))
+                .isInstanceOf(com.capitalhumano.common.NegocioException.class)
+                .hasMessageContaining("suma sería 3/10");
+
+        verify(opcionDao, never()).eliminar(20L);
     }
 }

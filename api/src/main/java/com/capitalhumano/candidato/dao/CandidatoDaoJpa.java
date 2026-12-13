@@ -38,6 +38,11 @@ public class CandidatoDaoJpa implements CandidatoDao {
     }
 
     @Override
+    public java.util.Optional<Candidato> buscarPorId(Long id) {
+        return repository.findById(id);
+    }
+
+    @Override
     public List<Candidato> buscarPorNrosCandidato(Collection<Long> numeros) {
         return repository.findByNroCandidatoIn(numeros);
     }

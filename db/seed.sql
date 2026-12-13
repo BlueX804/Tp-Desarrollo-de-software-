@@ -1,16 +1,17 @@
 -- Datos de prueba: una sección por integrante, comentada con su módulo.
 
 -- ===== Integrante 1 — Auth =====
--- Consultor de prueba: ADMIN / admin123 (contraseña con hash BCrypt)
-INSERT INTO consultor (nombre_usuario, contrasenia)
-VALUES ('ADMIN', '$2a$10$skMeJCo/Sza/K2qflKc1BuIFpDRUJoxILz8L9pkn.3XPbPB00rKBi');
-
--- Cuentas de prueba para verificar conversaciones en el chat local.
-INSERT INTO consultor (nombre_usuario, contrasenia)
+-- Cuentas de prueba y permisos: ADMIN, consultores y candidatos.
+INSERT INTO consultor (nombre_usuario, contrasenia, rol)
 VALUES
-    ('CONSULTOR1', '$2a$10$skMeJCo/Sza/K2qflKc1BuIFpDRUJoxILz8L9pkn.3XPbPB00rKBi'),
-    ('CONSULTOR2', '$2a$10$skMeJCo/Sza/K2qflKc1BuIFpDRUJoxILz8L9pkn.3XPbPB00rKBi')
-ON CONFLICT (nombre_usuario) DO NOTHING;
+    ('ADMIN', '$2b$10$B7rUUmeFfxfMEnenxZ03SeRPDqNejXk3dDLmHNgGBeBoPV/cFNh5i', 'ADMIN'),
+    ('CONSULTOR1', '$2b$10$PxPQY67uLLW4YlElkB1s8eG0UQPo6l9DDQ/MDVkVjRqxVXBtbOy5.', 'CONSULTOR'),
+    ('CONSULTOR2', '$2b$10$/E2xqNtIPllALNC7PRXWnuaRy.7G6yP2mUZF2.2An9ZWwadBHxPhe', 'CONSULTOR'),
+    ('CANDIDATO1', '$2b$10$4nepmW0kOpfoUowWy1FyL.0U85KvQIQB9gnMhgXIqx4mS5nTX/7mu', 'CANDIDATO'),
+    ('CANDIDATO2', '$2b$10$eK4/YTJycm8k8YsmXgDoXuHE/JAH/6Yre6sxGXrFZMYSZs3CpNcI.', 'CANDIDATO')
+ON CONFLICT (nombre_usuario) DO UPDATE
+SET contrasenia = EXCLUDED.contrasenia,
+    rol = EXCLUDED.rol;
 
 -- ===== Integrante 2 — Catálogo y puestos (competencias, factores, puestos) =====
 -- Competencias (CU 13). Los literales van en mayúsculas, como los guarda el sistema.
@@ -85,3 +86,25 @@ VALUES
     (99001, 'DNI', '33990001', 'Ada', 'Ejemplo', 'M', 'Argentina'),
     (99002, 'PP', 'P990002', 'Bruno', 'Demostración', 'H', 'Argentina')
 ON CONFLICT DO NOTHING;
+
+-- CU25/CU26 - Evaluación y cuestionario de demostración.
+INSERT INTO evaluacion (id_puesto, id_consultor, codigo, fecha_creacion, duracion_en_minutos, cant_preguntas_por_bloque)
+SELECT p.id, c.id, 'EVAL-DEMO-001', CURRENT_DATE, 60, 10
+FROM puesto p
+CROSS JOIN consultor c
+WHERE p.codigo = 'DEV01'
+  AND c.nombre_usuario = 'ADMIN'
+  AND NOT EXISTS (SELECT 1 FROM evaluacion e WHERE e.codigo = 'EVAL-DEMO-001')
+ON CONFLICT (codigo) DO NOTHING;
+
+INSERT INTO cuestionario (id_evaluacion, id_candidato, clave_ingreso, cantidad_accesos, estado)
+SELECT e.id, cand.id, 'EV-DEMO-001', 0, 'ACTIVO'
+FROM evaluacion e
+CROSS JOIN candidato cand
+WHERE e.codigo = 'EVAL-DEMO-001'
+  AND cand.nro_candidato = 99001
+  AND NOT EXISTS (
+      SELECT 1 FROM cuestionario q
+      WHERE q.id_evaluacion = e.id AND q.id_candidato = cand.id
+  )
+ON CONFLICT (id_evaluacion, id_candidato) DO NOTHING;

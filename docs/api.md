@@ -75,6 +75,22 @@ Reglas, ejemplos de JSON y pantallas: [CU20–CU23 — Preguntas](cu20-cu23-preg
 
 Reglas, ejemplos de JSON y pantalla: [CU24/CU29 — Opciones de respuesta](cu24-cu29-opciones.md).
 
+## Preguntas — CU20–CU23
+
+- `GET /api/preguntas?nombre=texto`
+- `POST /api/preguntas`
+- `PUT /api/preguntas/{id}`
+- `DELETE /api/preguntas/{id}`
+
+El alta recibe `idFactor`, `nombre`, `texto`, `descripcion`, `tipo` y `version`. La baja es lógica mediante `fecha_baja`.
+
+## Evaluación y cuestionario — CU25/CU26
+
+- `POST /api/evaluaciones` crea la evaluación y devuelve la clave de cuestionario.
+- `GET /api/cuestionarios/acceso/{clave}` consulta el estado.
+- `POST /api/cuestionarios/{clave}/iniciar` inicia el cuestionario.
+- `POST /api/cuestionarios/{clave}/completar` recibe `{ "puntajeTotal": 8.5 }`.
+
 ## Chat entre consultores
 
 Los siguientes endpoints requieren una sesión autenticada de consultor:

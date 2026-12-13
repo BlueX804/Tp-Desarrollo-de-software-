@@ -138,7 +138,7 @@ export default function AltaFactorPage() {
       setInvalidos([]);
       setCreado(resultado);
     } catch (error) {
-      if (error instanceof ApiError && error.codigo === "VALIDACION") {
+      if (error instanceof ApiError && error.codigo === "DATOS_INVALIDOS") {
         const campos = error.detalles.map((d) => d.split(":")[0]);
         mostrarErrores(error.detalles.map((d) => d.substring(d.indexOf(":") + 1).trim()), campos);
       } else if (error instanceof ApiError && error.codigo === "FACTOR_DUPLICADO") {

@@ -38,4 +38,14 @@ public class OpcionDaoJpa implements OpcionDao {
     public Opcion guardar(Opcion opcion) {
         return repository.saveAndFlush(opcion);
     }
+
+    @Override
+    public Opcion buscarPorId(Long id) {
+        return repository.findById(id).orElse(null);
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        repository.deleteById(id);
+    }
 }
