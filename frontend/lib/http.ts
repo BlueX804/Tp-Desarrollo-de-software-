@@ -44,7 +44,7 @@ async function pedir<T>(metodo: Metodo, ruta: string, cuerpo?: unknown): Promise
   const error = (await res.json().catch(() => null)) as CuerpoError;
   if (res.status === 401) {
     throw new ApiError(401, error?.codigo ?? "NO_AUTENTICADO",
-      "No se pudieron mostrar estas opciones porque no hay una sesión activa. Iniciá sesión desde «Mi perfil» en la barra superior y luego reintentá.",
+      "No hay una sesión activa o la sesión expiró. Iniciá sesión desde «Mi perfil» en la barra superior y luego reintentá.",
       error?.detalles ?? ["La sesión no está iniciada o venció"]);
   }
   if (res.status === 403) {
