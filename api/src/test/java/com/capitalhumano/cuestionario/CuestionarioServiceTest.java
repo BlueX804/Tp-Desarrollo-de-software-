@@ -1,18 +1,14 @@
 package com.capitalhumano.cuestionario;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.Optional;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
 import com.capitalhumano.catalogo.Competencia;
 import com.capitalhumano.catalogo.Factor;
 import com.capitalhumano.common.NegocioException;
@@ -25,6 +21,15 @@ import com.capitalhumano.pregunta.Pregunta;
 import com.capitalhumano.pregunta.TipoPregunta;
 import com.capitalhumano.puesto.Empresa;
 import com.capitalhumano.puesto.Puesto;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class CuestionarioServiceTest {
@@ -34,6 +39,9 @@ class CuestionarioServiceTest {
 
     @Mock
     private EvaluacionDao evaluacionDao;
+
+    @Mock
+    private CuestionarioRepository cuestionarioRepository;
 
     @InjectMocks
     private CuestionarioService cuestionarioService;
@@ -144,5 +152,30 @@ class CuestionarioServiceTest {
         ResultadoCuestionarioDTO resultado = (ResultadoCuestionarioDTO) respuesta;
         assertEquals(EstadoCuestionario.COMPLETADO, resultado.estado());
         assertEquals(4.0, resultado.puntajeTotal());
+    }
+
+    @Test
+    void iniciaYCompletaCuestionario() {
+        Evaluacion evaluacion = new Evaluacion();
+        evaluacion.setDuracionEnMinutos(60);
+        evaluacion.setCantPreguntasPorBloque(10);
+        Candidato candidato = new Candidato();
+        candidato.setNombre("Ana");
+        candidato.setApellido("Paz");
+        Cuestionario cuestionario = new Cuestionario();
+        cuestionario.setClaveIngreso("EV-TEST");
+        cuestionario.setEstado(EstadoCuestionario.ACTIVO);
+        cuestionario.setCantidadAccesos(0);
+        cuestionario.setEvaluacion(evaluacion);
+        cuestionario.setCandidato(candidato);
+        when(cuestionarioRepository.findByClaveIngreso("EV-TEST")).thenReturn(Optional.of(cuestionario));
+        when(cuestionarioRepository.save(any(Cuestionario.class))).thenAnswer(invocacion -> invocacion.getArgument(0));
+
+        CuestionarioAccesoDTO iniciado = cuestionarioService.iniciar("EV-TEST");
+        CuestionarioAccesoDTO completado = cuestionarioService.completar("EV-TEST", new CompletarCuestionarioDTO(8.5));
+
+        assertThat(iniciado.estado()).isEqualTo("EN_PROCESO");
+        assertThat(completado.estado()).isEqualTo("COMPLETADO");
+        verify(cuestionarioRepository, times(2)).save(any(Cuestionario.class));
     }
 }

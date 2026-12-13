@@ -22,9 +22,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class EvaluacionController {
 
     private final EvaluacionService evaluacionService;
+    private final ServicioEvaluacion servicioEvaluacion;
 
-    public EvaluacionController(EvaluacionService evaluacionService) {
+    public EvaluacionController(EvaluacionService evaluacionService,
+                                ServicioEvaluacion servicioEvaluacion) {
         this.evaluacionService = evaluacionService;
+        this.servicioEvaluacion = servicioEvaluacion;
     }
 
     @GetMapping("/candidatos")
@@ -57,6 +60,11 @@ public class EvaluacionController {
     @ResponseStatus(HttpStatus.CREATED)
     public EvaluacionCreadaDTO crearEvaluacion(@Valid @RequestBody CrearEvaluacionDTO dto, Principal principal) {
         return evaluacionService.crearEvaluacion(dto, principal.getName());
+    }
+
+    @PostMapping("/alta")
+    public AccesoCuestionarioDTO evaluar(@Valid @RequestBody AltaEvaluacionDTO datos, Principal principal) {
+        return servicioEvaluacion.evaluar(datos, principal);
     }
 
     @GetMapping("/{id}/exportar")

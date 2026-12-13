@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Capital Humano',
+  title: 'Capit@l Humano',
   description: 'Sistema de Evaluación de Competencias',
 };
 

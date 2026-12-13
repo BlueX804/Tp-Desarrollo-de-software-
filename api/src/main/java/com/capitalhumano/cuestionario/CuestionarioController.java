@@ -40,4 +40,20 @@ public class CuestionarioController {
     public ResultadoCuestionarioDTO obtenerResultado(@PathVariable Long id) {
         return cuestionarioService.obtenerResultado(id);
     }
+
+    @GetMapping("/acceso/{clave}")
+    public CuestionarioAccesoDTO consultar(@PathVariable String clave) {
+        return cuestionarioService.consultar(clave);
+    }
+
+    @PostMapping("/{clave}/iniciar")
+    public CuestionarioAccesoDTO iniciar(@PathVariable String clave) {
+        return cuestionarioService.iniciar(clave);
+    }
+
+    @PostMapping("/{clave}/completar")
+    public CuestionarioAccesoDTO completar(@PathVariable String clave,
+                                           @Valid @RequestBody CompletarCuestionarioDTO datos) {
+        return cuestionarioService.completar(clave, datos);
+    }
 }
