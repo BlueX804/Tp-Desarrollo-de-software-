@@ -133,7 +133,7 @@ export default function AltaPuestoPage() {
       });
       setCreado(resultado);
     } catch (error) {
-      if (error instanceof ApiError && error.codigo === "VALIDACION") {
+      if (error instanceof ApiError && error.codigo === "DATOS_INVALIDOS") {
         // new Set(...) quita mensajes repetidos (ej. dos ponderaciones inválidas dan el mismo texto).
         const mensajes = error.detalles.map((d) => d.substring(d.indexOf(":") + 1).trim());
         setErroresServidor([...new Set(mensajes)]);
