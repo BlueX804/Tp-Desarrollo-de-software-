@@ -22,7 +22,7 @@ export default function PreguntasPage() {
   const [tipo, setTipo] = useState("OPCION_SIMPLE");
   const [error, setError] = useState<string | null>(null);
   const [mensaje, setMensaje] = useState<string | null>(null);
-  const [cargando, setCargando] = useState(false);
+  const [cargando, setCargando] = useState(true); // la lista se carga al entrar
   const [editandoId, setEditandoId] = useState<number | null>(null);
   const [opciones, setOpciones] = useState<Opcion[]>([]);
   const [opcionTexto, setOpcionTexto] = useState("");
@@ -31,22 +31,36 @@ export default function PreguntasPage() {
   const [editandoOpcionId, setEditandoOpcionId] = useState<number | null>(null);
   const [direccionOpciones, setDireccionOpciones] = useState("asc");
 
+  /** Pide la lista al backend; devuelve las preguntas o lanza un Error con el mensaje a mostrar. */
+  async function pedirPreguntas(filtro = "") {
+    const respuesta = await fetch(`${API_URL}/api/preguntas${filtro ? `?nombre=${encodeURIComponent(filtro)}` : ""}`, { credentials: "include" });
+    const cuerpo = await respuesta.json();
+    if (!respuesta.ok) throw new Error(cuerpo.mensaje ?? "No se pudo completar la consulta de preguntas.");
+    return cuerpo;
+  }
+
+  function mensajeErrorPreguntas(e: unknown) {
+    return e instanceof Error ? e.message : "No se pudo cargar la lista de preguntas.";
+  }
+
   async function cargarPreguntas(filtro = "") {
     setCargando(true);
     try {
-      const respuesta = await fetch(`${API_URL}/api/preguntas${filtro ? `?nombre=${encodeURIComponent(filtro)}` : ""}`, { credentials: "include" });
-      const cuerpo = await respuesta.json();
-      if (!respuesta.ok) throw new Error(cuerpo.mensaje ?? "No se pudo completar la consulta de preguntas.");
-      setPreguntas(cuerpo);
+      setPreguntas(await pedirPreguntas(filtro));
     } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo cargar la lista de preguntas.");
+      setError(mensajeErrorPreguntas(e));
     } finally {
       setCargando(false);
     }
   }
 
   useEffect(() => {
-    void cargarPreguntas();
+    // Primera carga: "cargando" ya arranca en true y el estado sólo cambia cuando llega la
+    // respuesta (dentro de .then/.catch), no de forma sincrónica dentro del efecto.
+    pedirPreguntas()
+      .then(setPreguntas)
+      .catch((e: unknown) => setError(mensajeErrorPreguntas(e)))
+      .finally(() => setCargando(false));
     void fetch(`${API_URL}/api/factores`, { credentials: "include" })
       .then(async (respuesta) => {
         const cuerpo = await respuesta.json();
