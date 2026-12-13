@@ -24,7 +24,7 @@ public class CuestionarioController {
         return cuestionarioService.ingresarCuestionario(dto);
     }
 
-    @PostMapping("/{id}/iniciar")
+    @PostMapping("/{id}/comenzar")
     public BloqueCuestionarioDTO iniciar(@PathVariable Long id) {
         return cuestionarioService.iniciarCuestionario(id);
     }

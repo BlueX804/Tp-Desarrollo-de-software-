@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
 import {
   apiFetch,
   BloqueCuestionarioDTO,
@@ -49,16 +50,17 @@ export default function CompletarCuestionarioPage() {
   };
 
   useEffect(() => {
-    if (paso !== 'BLOQUE' || !bloque?.fechaHoraInicio || !bloque?.duracionEnMinutos) {
-      setSegundosRestantes(null);
-      return;
-    }
-
+    const activo = paso === 'BLOQUE' && Boolean(bloque?.fechaHoraInicio) && Boolean(bloque?.duracionEnMinutos);
     tiempoAgotadoDisparado.current = false;
-    const inicioMs = new Date(bloque.fechaHoraInicio).getTime();
-    const finMs = inicioMs + bloque.duracionEnMinutos * 60 * 1000;
+
+    const inicioMs = activo ? new Date(bloque!.fechaHoraInicio!).getTime() : 0;
+    const finMs = activo ? inicioMs + bloque!.duracionEnMinutos! * 60 * 1000 : 0;
 
     const actualizar = () => {
+      if (!activo) {
+        setSegundosRestantes(null);
+        return;
+      }
       const diff = Math.max(0, Math.floor((finMs - Date.now()) / 1000));
       setSegundosRestantes(diff);
       if (diff === 0 && !tiempoAgotadoDisparado.current) {
@@ -67,9 +69,16 @@ export default function CompletarCuestionarioPage() {
       }
     };
 
-    actualizar();
+    const inmediato = setTimeout(actualizar, 0);
+    if (!activo) {
+      return () => clearTimeout(inmediato);
+    }
+
     const timer = setInterval(actualizar, 1000);
-    return () => clearInterval(timer);
+    return () => {
+      clearTimeout(inmediato);
+      clearInterval(timer);
+    };
   }, [paso, bloque]);
 
   const formatearTiempo = (totalSegundos: number) => {
@@ -128,7 +137,7 @@ export default function CompletarCuestionarioPage() {
     setCargando(true);
     try {
       const primerBloque = await apiFetch<BloqueCuestionarioDTO>(
-        `/api/cuestionarios/${ingreso.idCuestionario}/iniciar`,
+        `/api/cuestionarios/${ingreso.idCuestionario}/comenzar`,
         { method: 'POST' }
       );
       cargarBloqueEnEstado(primerBloque);
@@ -210,9 +219,9 @@ export default function CompletarCuestionarioPage() {
       <header style={{ background: '#ffffff', borderBottom: '1px solid var(--border)', padding: '0.85rem 2rem' }}>
         <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-            <a href="/" style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text)', textDecoration: 'none' }}>
+            <Link href="/" style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text)', textDecoration: 'none' }}>
               Capital Humano
-            </a>
+            </Link>
             {ingreso && (
               <>
                 <span style={{ fontSize: '0.92rem', color: 'var(--muted)' }}>

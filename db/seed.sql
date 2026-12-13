@@ -147,3 +147,13 @@ WHERE e.codigo = 'EVAL-DEMO-001'
       WHERE q.id_evaluacion = e.id AND q.id_candidato = cand.id
   )
 ON CONFLICT (id_evaluacion, id_candidato) DO NOTHING;
+
+-- Sincronizar secuencias tras inserciones con IDs explícitos (100+)
+SELECT setval(pg_get_serial_sequence('empresa', 'id'), COALESCE((SELECT MAX(id) FROM empresa), 1));
+SELECT setval(pg_get_serial_sequence('competencia', 'id'), COALESCE((SELECT MAX(id) FROM competencia), 1));
+SELECT setval(pg_get_serial_sequence('factor', 'id'), COALESCE((SELECT MAX(id) FROM factor), 1));
+SELECT setval(pg_get_serial_sequence('pregunta', 'id'), COALESCE((SELECT MAX(id) FROM pregunta), 1));
+SELECT setval(pg_get_serial_sequence('opcion', 'id'), COALESCE((SELECT MAX(id) FROM opcion), 1));
+SELECT setval(pg_get_serial_sequence('puesto', 'id'), COALESCE((SELECT MAX(id) FROM puesto), 1));
+SELECT setval(pg_get_serial_sequence('competencia_puesto', 'id'), COALESCE((SELECT MAX(id) FROM competencia_puesto), 1));
+SELECT setval(pg_get_serial_sequence('candidato', 'id'), COALESCE((SELECT MAX(id) FROM candidato), 1));

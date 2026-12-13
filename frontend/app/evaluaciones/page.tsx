@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   ApiError,
   apiFetch,
@@ -257,9 +258,9 @@ export default function EvaluarCandidatosPage() {
         }}
       >
         <div>
-          <a href="/" style={{ color: '#fff', fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none', display: 'block', marginBottom: '2rem' }}>
+          <Link href="/" style={{ color: '#fff', fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none', display: 'block', marginBottom: '2rem' }}>
             Capital Humano
-          </a>
+          </Link>
 
           <div style={{ marginBottom: '1.5rem' }}>
             <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#9ca3af', fontWeight: 700, marginBottom: '0.5rem' }}>

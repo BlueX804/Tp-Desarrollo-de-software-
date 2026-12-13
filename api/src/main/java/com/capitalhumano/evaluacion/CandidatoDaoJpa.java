@@ -10,7 +10,7 @@ import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import com.capitalhumano.common.TipoDocumento;
 
-@Repository
+@Repository("evaluacionCandidatoDaoJpa")
 public class CandidatoDaoJpa implements CandidatoDao {
 
     @PersistenceContext
