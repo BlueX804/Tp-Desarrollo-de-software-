@@ -32,8 +32,8 @@ export default function Home() {
             </div>
             <TarjetaAcceso href="/candidatos" icono="♙" titulo="Ver candidatos" descripcion="Consultá las fichas registradas." />
             <TarjetaAcceso href="/candidatos/importar" icono="↑" titulo="Importar candidatos" descripcion="Cargá archivos CSV para incorporar candidatos." />
-            <TarjetaAcceso href="/funcionalidades-en-proceso/cu025" icono="◷" titulo="Evaluar a un candidato" descripcion="Prepará una evaluación para un puesto." />
-            <TarjetaAcceso href="/funcionalidades-en-proceso/cu026" icono="▤" titulo="Completar cuestionario" descripcion="Vista prevista para el cuestionario del candidato." />
+            <TarjetaAcceso href="/evaluaciones/nueva" icono="◷" titulo="Evaluar a un candidato" descripcion="Prepará una evaluación para un puesto." />
+            <TarjetaAcceso href="/cuestionarios" icono="▤" titulo="Completar cuestionario" descripcion="Ingresá una clave y completá el cuestionario." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu032" icono="✓" titulo="Finalizar cuestionarios" descripcion="Consultá el flujo previsto para finalizar cuestionarios." />
           </section>
 
@@ -56,7 +56,7 @@ export default function Home() {
             <TarjetaAcceso href="/competencias/nueva" icono="+" titulo="Dar de alta competencia" descripcion="Registrá una competencia nueva." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu016" icono="◈" titulo="Factores" descripcion="Vista prevista de gestión de factores." />
             <TarjetaAcceso href="/factores/nuevo" icono="+" titulo="Dar de alta factor" descripcion="Registrá un factor nuevo para una competencia." />
-            <TarjetaAcceso href="/funcionalidades-en-proceso/cu020" icono="?" titulo="Preguntas" descripcion="Buscá y administrá preguntas del sistema." />
+            <TarjetaAcceso href="/preguntas" icono="?" titulo="Preguntas" descripcion="Buscá, creá, modificá y diste de baja preguntas." />
             <TarjetaAcceso href="/preguntas/opciones" icono="☷" titulo="Opciones de respuesta" descripcion="Consultá y agregá opciones a una pregunta." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu033" icono="✧" titulo="Generar pregunta con IA" descripcion="Vista prevista de asistencia para crear preguntas." />
           </section>
