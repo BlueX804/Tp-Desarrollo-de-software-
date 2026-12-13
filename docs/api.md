@@ -46,7 +46,7 @@ El `ManejadorGlobalExcepciones` lo convierte al formato de arriba.
 | --- | --- | --- |
 | 1 | 01 Autenticar, 28 Orden de mérito | _completar_ |
 | 2 | 09 Puesto, 13 Competencia, 17 Factor | _completar_ |
-| 3 | 20–23 Preguntas | _completar_ |
+| 3 | 20–23 Preguntas | `GET /api/preguntas`, `GET/PUT/DELETE /api/preguntas/{id}`, `POST /api/preguntas` |
 | 4 | 24, 29 Opciones, 06 Importar candidatos | `GET/POST /api/preguntas/{idPregunta}/opciones`, `GET /api/candidatos`, `POST /api/candidatos/importar` |
 | 5 | 25 Evaluar candidatos, 26 Completar cuestionario | _completar_ |
 
@@ -57,6 +57,16 @@ El `ManejadorGlobalExcepciones` lo convierte al formato de arriba.
 `GET /api/candidatos` acepta `nombre`, `apellido` y `nroCandidato` como filtros opcionales, además de `page`, `size` y `sort`.
 
 Formato de columnas, reglas, ejemplo de respuesta y pruebas: [CU06 — Importar candidatos](cu06-importar-candidatos.md).
+
+## Preguntas — CU20 a CU23
+
+- `GET /api/preguntas?idCompetencia=&idFactor=&nombre=`: busca preguntas activas (el nombre con "contiene"); sin parámetros devuelve todas las activas.
+- `GET /api/preguntas/{id}`: una pregunta con sus opciones (`PreguntaDetalleDTO`).
+- `POST /api/preguntas`: alta (`AltaPreguntaDTO`: `idFactor`, `nombre`, `texto`, `descripcion`, `opciones`).
+- `PUT /api/preguntas/{id}`: modificación (`nombre`, `texto`, `descripcion`, `opciones`).
+- `DELETE /api/preguntas/{id}`: baja lógica con registro de auditoría → 204.
+
+Reglas, ejemplos de JSON y pantallas: [CU20–CU23 — Preguntas](cu20-cu23-preguntas.md).
 
 ## Opciones de respuesta — CU24/CU29
 
