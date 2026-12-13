@@ -14,6 +14,7 @@ public interface CandidatoDao {
     boolean existePorNroCandidato(Long nroCandidato);
     boolean existePorDocumento(TipoDocumento tipoDocumento, String nroDocumento);
     Candidato guardar(Candidato candidato);
+    java.util.Optional<Candidato> buscarPorId(Long id);
     List<Candidato> buscarPorNrosCandidato(Collection<Long> numeros);
     Page<@org.jspecify.annotations.NonNull Candidato> buscarFiltrado(String nombre, String apellido, Long nroCandidato,
                                             @NonNull Pageable pageable);

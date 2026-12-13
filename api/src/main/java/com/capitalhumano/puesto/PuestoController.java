@@ -29,4 +29,9 @@ public class PuestoController {
     public List<EmpresaDTO> listarEmpresas() {
         return servicioPuesto.listarEmpresas();
     }
+
+    @GetMapping("/api/puestos")
+    public List<PuestoDetalleDTO> listar() {
+        return servicioPuesto.listarPuestos();
+    }
 }
