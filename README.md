@@ -100,6 +100,27 @@ No expongas el backend en una red pública. CORS permite el origen local `http:/
 
 Consulta [la guía detallada de CU06](docs/cu06-importar-candidatos.md) para columnas, validaciones, respuestas y pruebas.
 
+## CU20–CU23 — Preguntas
+
+La pantalla está en <http://localhost:3000/preguntas> (menú Parámetros del sistema → Gestionar preguntas). Se busca por competencia, factor y/o nombre (al menos un criterio) y desde la grilla se da de alta (Nuevo), se modifica o se elimina una pregunta. Cada pregunta se carga con sus opciones de respuesta: al menos 2, con ponderaciones 0 o positivas que sumen 10. El nombre y el texto no se pueden repetir entre las preguntas activas del mismo factor. La baja es lógica y queda registrada en `registro_auditoria` con el consultor y la fecha y hora.
+
+Endpoints de ejemplo (con la cookie de sesión obtenida como en el CU06):
+
+```powershell
+curl.exe -b cookies.txt "http://localhost:8080/api/preguntas?idCompetencia=1&nombre=deci"
+curl.exe -b cookies.txt http://localhost:8080/api/preguntas/1
+curl.exe -b cookies.txt -H "Content-Type: application/json" -d '{\"idFactor\":1,\"nombre\":\"Plazos\",\"texto\":\"Como organizas un plazo ajustado?\",\"opciones\":[{\"ordenVisualizacion\":1,\"ponderacion\":10,\"texto\":\"Priorizo\"},{\"ordenVisualizacion\":2,\"ponderacion\":0,\"texto\":\"Espero\"}]}' http://localhost:8080/api/preguntas
+curl.exe -b cookies.txt -X DELETE http://localhost:8080/api/preguntas/1
+```
+
+`db/seed_preguntas.sql` carga 2 preguntas por factor del seed. Docker Compose lo ejecuta al crear la base; en una base existente, desde la raíz:
+
+```powershell
+Get-Content db/seed_preguntas.sql | docker compose exec -T db psql -U capital -d capital_humano
+```
+
+Validaciones, códigos de error y JSON de ejemplo: [CU20–CU23 — Preguntas](docs/cu20-cu23-preguntas.md).
+
 ## CU24/CU29 — Opciones de respuesta
 
 La pantalla está en <http://localhost:3000/preguntas/opciones>. Ingresá el ID de una pregunta activa para consultar o agregar opciones. El API valida que la pregunta exista y no esté dada de baja, que el texto no esté vacío ni supere 500 caracteres, y que el orden no se repita dentro de la pregunta. La base mantiene además la restricción `UNIQUE (id_pregunta, orden_visualizacion)`.

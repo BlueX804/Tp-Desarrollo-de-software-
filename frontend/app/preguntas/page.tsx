@@ -1,303 +1,337 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+// CU 20 — Gestionar Preguntas. Desde acá se invocan el CU 21 (Nuevo), el CU 22 (Modificar)
+// y el CU 23 (Eliminar, con su confirmación en esta misma pantalla).
+
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import estilos from "@/components/formularioAlta.module.css";
+import propios from "@/components/preguntas.module.css";
+import { emitirAlertaSonora } from "@/lib/alertaSonora";
+import { apiDelete, apiGet, mensajeDeError } from "@/lib/http";
+import {
+  guardarCriterios,
+  hayCriterios,
+  leerCriterios,
+  rutaBusqueda,
+  type CompetenciaItem,
+  type CriteriosBusqueda,
+  type FactorItem,
+  type PreguntaResumen,
+} from "@/lib/preguntas";
 import BarraSuperior from "@/components/BarraSuperior";
 import MenuPrincipal from "@/components/MenuPrincipal";
-import AvisoSistema from "@/components/AvisoSistema";
-import styles from "./preguntas.module.css";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
+const SIN_CRITERIOS: CriteriosBusqueda = { idCompetencia: "", idFactor: "", nombre: "" };
 
-type Pregunta = { id:number; idFactor:number|null; nombre:string; texto:string; descripcion:string|null; tipo:"OPCION_SIMPLE"|"OPCION_MULTIPLE"; version:number };
-type Factor = { id: number; nombre: string };
-type Opcion = { id:number; idPregunta:number; ordenVisualizacion:number; ponderacion:number; texto:string };
+/** Estado de la baja (CU 23): primero se confirma y después se informa el resultado. */
+type Baja = { pregunta: PreguntaResumen; paso: "confirmar" | "eliminando" | "eliminada" };
 
-export default function PreguntasPage() {
-  const [nombre, setNombre] = useState("");
-  const [preguntas, setPreguntas] = useState<Pregunta[]>([]);
-  const [factores, setFactores] = useState<Factor[]>([]);
-  const [idFactor, setIdFactor] = useState("");
-  const [texto, setTexto] = useState("");
-  const [descripcion, setDescripcion] = useState("");
-  const [tipo, setTipo] = useState("OPCION_SIMPLE");
-  const [error, setError] = useState<string | null>(null);
-  const [mensaje, setMensaje] = useState<string | null>(null);
-  const [cargando, setCargando] = useState(true); // la lista se carga al entrar
-  const [editandoId, setEditandoId] = useState<number | null>(null);
-  const [opciones, setOpciones] = useState<Opcion[]>([]);
-  const [opcionTexto, setOpcionTexto] = useState("");
-  const [opcionPonderacion, setOpcionPonderacion] = useState("0");
-  const [opcionOrden, setOpcionOrden] = useState("1");
-  const [editandoOpcionId, setEditandoOpcionId] = useState<number | null>(null);
-  const [direccionOpciones, setDireccionOpciones] = useState("asc");
+function MarcoAplicacion({ children }: { children: ReactNode }) {
+  return (
+    <div className={estilos.appShell}>
+      <MenuPrincipal activePath="/preguntas" />
+      <main className={estilos.appMain}>
+        <BarraSuperior pagina="Gestionar preguntas" />
+        {children}
+      </main>
+    </div>
+  );
+}
 
-  /** Pide la lista al backend; devuelve las preguntas o lanza un Error con el mensaje a mostrar. */
-  async function pedirPreguntas(filtro = "") {
-    const respuesta = await fetch(`${API_URL}/api/preguntas${filtro ? `?nombre=${encodeURIComponent(filtro)}` : ""}`, { credentials: "include" });
-    const cuerpo = await respuesta.json();
-    if (!respuesta.ok) throw new Error(cuerpo.mensaje ?? "No se pudo completar la consulta de preguntas.");
-    return cuerpo;
-  }
+export default function GestionarPreguntasPage() {
+  const router = useRouter();
+  const [criterios, setCriterios] = useState(SIN_CRITERIOS);
+  const [competencias, setCompetencias] = useState<CompetenciaItem[]>([]);
+  const [factores, setFactores] = useState<FactorItem[]>([]);
+  const [preguntas, setPreguntas] = useState<PreguntaResumen[] | null>(null); // null = todavía no se buscó
+  const [seleccionada, setSeleccionada] = useState<number | null>(null);
+  const [errores, setErrores] = useState<string[]>([]);
+  const [buscando, setBuscando] = useState(false);
+  const [baja, setBaja] = useState<Baja | null>(null);
+  const botonCerrarRef = useRef<HTMLButtonElement>(null);
 
-  function mensajeErrorPreguntas(e: unknown) {
-    return e instanceof Error ? e.message : "No se pudo cargar la lista de preguntas.";
-  }
-
-  async function cargarPreguntas(filtro = "") {
-    setCargando(true);
-    try {
-      setPreguntas(await pedirPreguntas(filtro));
-    } catch (e) {
-      setError(mensajeErrorPreguntas(e));
-    } finally {
-      setCargando(false);
-    }
-  }
-
+  // Paso 2: pantalla en blanco con los criterios. Si se vuelve de un alta, modificación o baja,
+  // se repite la última búsqueda (flujos 3.A.2, 5.A.2 y 5.B.2: "el sistema actualiza la grilla").
   useEffect(() => {
-    // Primera carga: "cargando" ya arranca en true y el estado sólo cambia cuando llega la
-    // respuesta (dentro de .then/.catch), no de forma sincrónica dentro del efecto.
-    pedirPreguntas()
-      .then(setPreguntas)
-      .catch((e: unknown) => setError(mensajeErrorPreguntas(e)))
-      .finally(() => setCargando(false));
-    void fetch(`${API_URL}/api/factores`, { credentials: "include" })
-      .then(async (respuesta) => {
-        const cuerpo = await respuesta.json();
-        if (respuesta.ok) setFactores(cuerpo);
-      });
+    void iniciar();
   }, []);
 
-  async function crear(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    setMensaje(null);
-    if (!idFactor || !nombre.trim() || !texto.trim()) {
-      setError("No se pudo crear la pregunta. Completá factor, nombre y texto antes de continuar.");
-      return;
-    }
-    const respuesta = await fetch(editandoId ? `${API_URL}/api/preguntas/${editandoId}` : `${API_URL}/api/preguntas`, {
-      method: editandoId ? "PUT" : "POST",
-      credentials: "include",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idFactor: Number(idFactor), nombre: nombre.trim(), texto: texto.trim(), descripcion: descripcion.trim(), tipo }),
-    });
-    const cuerpo = await respuesta.json();
-    if (!respuesta.ok) {
-      setError(cuerpo.mensaje ?? "No se pudo crear la pregunta. Revisá los datos cargados.");
-      return;
-    }
-    setMensaje(editandoId ? "La pregunta fue modificada correctamente." : "La pregunta fue creada correctamente.");
-    setEditandoId(null);
-    setNombre("");
-    setTexto("");
-    setDescripcion("");
-    await cargarPreguntas();
-  }
-
-  async function darDeBaja(id: number) {
-    const respuesta = await fetch(`${API_URL}/api/preguntas/${id}`, { method: "DELETE", credentials: "include" });
-    if (!respuesta.ok) {
-      setError("No se pudo dar de baja la pregunta. Revisá su estado y reintentá.");
-      return;
-    }
-    setMensaje("La pregunta fue dada de baja.");
-    await cargarPreguntas();
-  }
-
-  function editar(pregunta: Pregunta) {
-    setEditandoId(pregunta.id);
-    setIdFactor(pregunta.idFactor == null ? "" : String(pregunta.idFactor));
-    setNombre(pregunta.nombre);
-    setTexto(pregunta.texto);
-    setDescripcion(pregunta.descripcion ?? "");
-    setTipo(pregunta.tipo);
-    void cargarOpciones(pregunta.id);
-  }
-
-  async function cargarOpciones(idPregunta: number, direccion = direccionOpciones) {
+  async function iniciar() {
     try {
-      const respuesta = await fetch(`${API_URL}/api/preguntas/${idPregunta}/opciones?direccion=${direccion}`, { credentials: "include" });
-      const cuerpo = await respuesta.json();
-      if (!respuesta.ok) throw new Error(cuerpo.mensaje ?? "No se pudieron cargar las opciones de respuesta.");
-      setOpciones(cuerpo);
-      const siguiente = cuerpo.length > 0
-        ? Math.max(...cuerpo.map((opcion: Opcion) => opcion.ordenVisualizacion)) + 1
-        : 1;
-      setOpcionOrden(String(siguiente));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudieron cargar las opciones de respuesta.");
+      setCompetencias(await apiGet<CompetenciaItem[]>("/api/competencias"));
+    } catch (error) {
+      setErrores([mensajeDeError(error, "No se pudieron cargar las competencias")]);
+      return;
+    }
+    const anteriores = leerCriterios();
+    if (anteriores && hayCriterios(anteriores)) {
+      setCriterios(anteriores);
+      if (anteriores.idCompetencia) void cargarFactores(anteriores.idCompetencia);
+      void buscar(anteriores);
     }
   }
 
-  async function guardarOpcion(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (editandoId == null) {
-      setError("Seleccioná una pregunta antes de modificar sus opciones de respuesta.");
-      return;
+  async function cargarFactores(idCompetencia: string) {
+    setFactores([]);
+    if (idCompetencia === "") return;
+    try {
+      setFactores(await apiGet<FactorItem[]>(`/api/factores?idCompetencia=${idCompetencia}`));
+    } catch (error) {
+      setErrores([mensajeDeError(error, "No se pudieron cargar los factores")]);
     }
-    const ponderacionSolicitada = Number(opcionPonderacion);
-    const ponderacion = Number.isInteger(ponderacionSolicitada) && ponderacionSolicitada >= 0 && ponderacionSolicitada <= 10
-      ? ponderacionSolicitada
-      : 0;
-    const totalActual = opciones
-      .filter((opcion) => opcion.id !== editandoOpcionId)
-      .reduce((total, opcion) => total + opcion.ponderacion, 0);
-    if (ponderacion + totalActual > 10) {
-      setOpcionPonderacion("0");
-      setError(`La ponderación solicitada supera el máximo disponible. Se aplicó 0 para esta opción; ajustá las demás respuestas para conservar el total en 10.`);
-      return;
-    }
-    if (!editandoOpcionId && ponderacion + totalActual !== 10) {
-      setError(`La suma actual sería ${ponderacion + totalActual} de 10. Ajustá la ponderación para que todas las opciones sumen exactamente 10.`);
-      return;
-    }
-    if (!opcionTexto.trim()) {
-      setError("No se pudo guardar la opción. Completá el texto de la respuesta.");
-      return;
-    }
-    const respuesta = await fetch(
-      editandoOpcionId
-        ? `${API_URL}/api/preguntas/${editandoId}/opciones/${editandoOpcionId}`
-        : `${API_URL}/api/preguntas/${editandoId}/opciones`,
-      {
-        method: editandoOpcionId ? "PUT" : "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ordenVisualizacion: Number(opcionOrden),
-          ponderacion,
-          texto: opcionTexto.trim(),
-        }),
-      },
-    );
-    const cuerpo = await respuesta.json();
-    if (!respuesta.ok) {
-      setError(cuerpo.mensaje ?? "No se pudo guardar la opción. Revisá la ponderación y el orden.");
-      return;
-    }
-    setMensaje(editandoOpcionId ? "La opción fue modificada correctamente." : "La opción fue agregada correctamente.");
-    setEditandoOpcionId(null);
-    setOpcionTexto("");
-    setOpcionPonderacion("0");
-    await cargarOpciones(editandoId);
   }
 
-  function editarOpcion(opcion: Opcion) {
-    setEditandoOpcionId(opcion.id);
-    setOpcionTexto(opcion.texto);
-    setOpcionPonderacion(String(opcion.ponderacion));
-    setOpcionOrden(String(opcion.ordenVisualizacion));
+  /** Al elegir una competencia se cargan sólo sus factores (y se limpia el factor elegido). */
+  function cambiarCompetencia(e: ChangeEvent<HTMLSelectElement>) {
+    const idCompetencia = e.target.value;
+    setCriterios((c) => ({ ...c, idCompetencia, idFactor: "" }));
+    void cargarFactores(idCompetencia);
   }
 
-  async function eliminarOpcion(idOpcion: number) {
-    if (editandoId == null) return;
-    const respuesta = await fetch(`${API_URL}/api/preguntas/${editandoId}/opciones/${idOpcion}`, {
-      method: "DELETE",
-      credentials: "include",
-    });
-    if (!respuesta.ok) {
-      const cuerpo = await respuesta.json();
-      setError(cuerpo.mensaje ?? "No se pudo eliminar la opción. Revisá las ponderaciones restantes.");
+  /** Requerimiento general de las pantallas: el texto se ingresa SIEMPRE en mayúsculas. */
+  function cambiar(e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    const { name, value } = e.target;
+    setCriterios((c) => ({ ...c, [name]: name === "nombre" ? value.toUpperCase() : value }));
+  }
+
+  async function buscar(aplicados: CriteriosBusqueda) {
+    setBuscando(true);
+    setErrores([]);
+    try {
+      const resultado = await apiGet<PreguntaResumen[]>(rutaBusqueda(aplicados));
+      setPreguntas(resultado);
+      setSeleccionada((actual) => (resultado.some((p) => p.id === actual) ? actual : null));
+      guardarCriterios(aplicados);
+    } catch (error) {
+      setErrores([mensajeDeError(error, "No se pudo realizar la búsqueda")]);
+      emitirAlertaSonora();
+    } finally {
+      setBuscando(false);
+    }
+  }
+
+  /** Paso 3: el actor ingresa al menos uno de los criterios y presiona Buscar. */
+  function presionarBuscar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!hayCriterios(criterios)) {
+      setErrores(["Ingresá al menos uno de los criterios de búsqueda: competencia, factor o nombre de pregunta"]);
+      emitirAlertaSonora();
+      document.getElementById("idCompetencia")?.focus();
       return;
     }
-    setMensaje("La opción fue eliminada.");
-    await cargarOpciones(editandoId);
+    void buscar(criterios);
+  }
+
+  const preguntaSeleccionada = preguntas?.find((p) => p.id === seleccionada) ?? null;
+
+  function exigirSeleccion(accion: string): PreguntaResumen | null {
+    if (preguntaSeleccionada) return preguntaSeleccionada;
+    setErrores([`Seleccioná una pregunta de la lista para ${accion}`]);
+    emitirAlertaSonora();
+    return null;
+  }
+
+  /** Flujo 3.A: Nuevo invoca el CU 21. */
+  function nuevo() {
+    router.push("/preguntas/nueva");
+  }
+
+  /** Flujo 5.A: Modificar invoca el CU 22. */
+  function modificar() {
+    const pregunta = exigirSeleccion("modificarla");
+    if (pregunta) router.push(`/preguntas/${pregunta.id}/editar`);
+  }
+
+  /** Flujo 5.B: Eliminar invoca el CU 23 (paso 2: mensaje con ELIMINAR y CANCELAR). */
+  function eliminar() {
+    const pregunta = exigirSeleccion("eliminarla");
+    if (pregunta) {
+      setErrores([]);
+      setBaja({ pregunta, paso: "confirmar" });
+    }
+  }
+
+  /** CU 23, paso 3: baja lógica de la pregunta. */
+  async function confirmarBaja() {
+    if (!baja) return;
+    setBaja({ ...baja, paso: "eliminando" });
+    try {
+      await apiDelete(`/api/preguntas/${baja.pregunta.id}`);
+      setBaja({ ...baja, paso: "eliminada" });
+      requestAnimationFrame(() => botonCerrarRef.current?.focus());
+    } catch (error) {
+      setBaja(null);
+      setErrores([mensajeDeError(error, "No se pudo eliminar la pregunta")]);
+      emitirAlertaSonora();
+    }
+  }
+
+  /** CU 23, pasos 4 y 5: el actor presiona cualquier tecla y vuelve a la grilla actualizada (5.B.2). */
+  function cerrarBaja() {
+    setBaja(null);
+    setSeleccionada(null);
+    if (hayCriterios(criterios)) void buscar(criterios);
+  }
+
+  function salir() {
+    router.push("/");
   }
 
   return (
-    <div className={styles.shell}>
-      <MenuPrincipal activePath="/preguntas" />
-      <main className={styles.main}>
-        <BarraSuperior pagina="Preguntas" mostrarCandidatos />
-        <div className={styles.content}>
+    <MarcoAplicacion>
+      <section className={`${estilos.contenedor} ${propios.contenedorAncho}`}>
+        <header className={estilos.encabezado}>
+          <p className={estilos.eyebrow}>PREGUNTAS</p>
           <h1>Gestionar preguntas</h1>
-          {error && <AvisoSistema mensaje={error} onClose={() => setError(null)} />}
-          {mensaje && <div className={styles.success}>{mensaje}</div>}
-          <section className={styles.panel}>
-            <h2>Buscar preguntas</h2>
-            <form className={styles.search} onSubmit={(event) => { event.preventDefault(); void cargarPreguntas(nombre); }}>
-              <input value={nombre} onChange={(event) => setNombre(event.target.value)} placeholder="Nombre de la pregunta" />
-              <button type="submit" disabled={cargando}>{cargando ? "Buscando…" : "Buscar"}</button>
-            </form>
-            <table className={styles.table}>
-              <thead><tr><th>ID</th><th>Nombre</th><th>Acciones</th></tr></thead>
-              <tbody>{preguntas.map((pregunta) => (
-                <tr key={pregunta.id}><td>{pregunta.id}</td><td>{pregunta.nombre}</td><td><button type="button" onClick={() => editar(pregunta)}>Modificar</button>{" "}<button type="button" onClick={() => void darDeBaja(pregunta.id)}>Dar de baja</button></td></tr>
-              ))}</tbody>
-            </table>
-          </section>
-          <section className={styles.panel}>
-            <h2>{editandoId ? "Modificar pregunta" : "Dar de alta pregunta"}</h2>
-            <form className={styles.form} onSubmit={crear}>
-              <label>Factor<select value={idFactor} onChange={(event) => setIdFactor(event.target.value)}><option value="">Seleccionar factor</option>{factores.map((factor) => <option key={factor.id} value={factor.id}>{factor.nombre}</option>)}</select></label>
-              <label>Nombre<input value={nombre} onChange={(event) => setNombre(event.target.value)} maxLength={100} /></label>
-              <label>Texto<textarea value={texto} onChange={(event) => setTexto(event.target.value)} maxLength={1000} /></label>
-              <label>Descripción<textarea value={descripcion} onChange={(event) => setDescripcion(event.target.value)} maxLength={500} /></label>
-              <label>Tipo<select value={tipo} onChange={(event) => setTipo(event.target.value)}><option value="OPCION_SIMPLE">Opción simple</option><option value="OPCION_MULTIPLE">Opción múltiple</option></select></label>
-              <button type="submit">{editandoId ? "Guardar cambios" : "Crear pregunta"}</button>
-              {editandoId && <button type="button" onClick={() => { setEditandoId(null); setNombre(""); setTexto(""); setDescripcion(""); setIdFactor(""); }}>Cancelar edición</button>}
-            </form>
-          </section>
-          {editandoId && (
-            <section className={styles.panel}>
-              <h2>Opciones de respuesta</h2>
-              <div className={styles.optionSummary}>
-                <strong>Sumatoria:</strong> {opciones.reduce((total, opcion) => total + opcion.ponderacion, 0)} / 10
-              </div>
-              <div className={styles.optionToolbar}>
-                <label>Orden
-                  <select value={direccionOpciones} onChange={(event) => {
-                    const direccion = event.target.value;
-                    setDireccionOpciones(direccion);
-                    void cargarOpciones(editandoId, direccion);
-                  }}>
-                    <option value="asc">De menor a mayor</option>
-                    <option value="desc">De mayor a menor</option>
-                  </select>
-                </label>
-              </div>
-              {opciones.length > 0 ? (
-                <table className={styles.table}>
-                  <thead><tr><th>Orden</th><th>Texto</th><th>Ponderación</th><th>Acciones</th></tr></thead>
-                  <tbody>{opciones.map((opcion) => (
-                    <tr key={opcion.id}>
-                      <td>{opcion.ordenVisualizacion}</td>
-                      <td>{opcion.texto}</td>
-                      <td>{opcion.ponderacion}</td>
-                      <td>
-                        <button type="button" onClick={() => editarOpcion(opcion)}>Modificar</button>{" "}
-                        <button type="button" onClick={() => void eliminarOpcion(opcion.id)}>Eliminar</button>
-                      </td>
-                    </tr>
-                  ))}</tbody>
-                </table>
+        </header>
+
+        <div className={estilos.formulario}>
+          <form className={propios.filtros} onSubmit={presionarBuscar} noValidate>
+            <div className={estilos.campo}>
+              <label htmlFor="idCompetencia">Competencia</label>
+              <select id="idCompetencia" name="idCompetencia" value={criterios.idCompetencia} onChange={cambiarCompetencia} autoFocus>
+                <option value="">— Todas —</option>
+                {competencias.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={estilos.campo}>
+              <label htmlFor="idFactor">Factor</label>
+              <select
+                id="idFactor"
+                name="idFactor"
+                value={criterios.idFactor}
+                onChange={cambiar}
+                disabled={criterios.idCompetencia === ""}
+              >
+                <option value="">{criterios.idCompetencia === "" ? "— Elija primero la competencia —" : "— Todos —"}</option>
+                {factores.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.nombre}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className={estilos.campo}>
+              <label htmlFor="nombre">Nombre de pregunta</label>
+              <input id="nombre" name="nombre" value={criterios.nombre} onChange={cambiar} maxLength={100} />
+            </div>
+            <div className={estilos.botones}>
+              <button type="submit" disabled={buscando}>
+                Buscar
+              </button>
+            </div>
+          </form>
+
+          {errores.length > 0 && (
+            <div className={estilos.errores} role="alert">
+              <ul>
+                {errores.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* Paso 4: lista con Competencia, Factor y Pregunta. */}
+          {preguntas !== null && (
+            <div className={propios.grilla}>
+              {preguntas.length === 0 ? (
+                <p className={propios.vacio}>No hay preguntas que coincidan con los criterios de búsqueda.</p>
               ) : (
-                <p className={styles.empty}>Todavía no hay opciones de respuesta cargadas.</p>
+                <table className={estilos.tabla} aria-label="Preguntas encontradas">
+                  <thead>
+                    <tr>
+                      <th>Competencia</th>
+                      <th>Factor</th>
+                      <th>Pregunta</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {preguntas.map((p) => (
+                      <tr
+                        key={p.id}
+                        className={p.id === seleccionada ? propios.seleccionada : undefined}
+                        onClick={() => setSeleccionada(p.id)}
+                        onDoubleClick={() => router.push(`/preguntas/${p.id}/editar`)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setSeleccionada(p.id);
+                          }
+                        }}
+                        tabIndex={0}
+                        aria-selected={p.id === seleccionada}
+                      >
+                        <td>{p.nombreCompetencia}</td>
+                        <td>{p.nombreFactor}</td>
+                        <td>
+                          <strong>{p.nombre}</strong>
+                          <div className={propios.textoPregunta}>{p.texto}</div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               )}
-              <form className={styles.optionForm} onSubmit={guardarOpcion}>
-                <label>Orden de visualización
-                  <input type="number" min="1" step="1" value={opcionOrden} onChange={(event) => setOpcionOrden(event.target.value)} />
-                </label>
-                <label>Ponderación (0 a 10)
-                  <input type="number" min="0" max="10" step="1" value={opcionPonderacion} onChange={(event) => setOpcionPonderacion(event.target.value)} />
-                </label>
-                <label className={styles.optionText}>Texto de la opción
-                  <input value={opcionTexto} onChange={(event) => setOpcionTexto(event.target.value)} maxLength={500} />
-                </label>
-                <button type="submit">{editandoOpcionId ? "Guardar opción" : "Agregar opción"}</button>
-                {editandoOpcionId && (
-                  <button type="button" onClick={() => {
-                    setEditandoOpcionId(null);
-                    setOpcionTexto("");
-                    setOpcionPonderacion("0");
-                  }}>Cancelar modificación</button>
-                )}
-              </form>
-            </section>
+            </div>
+          )}
+
+          <div className={estilos.botones}>
+            <button type="button" onClick={salir}>
+              Salir
+            </button>
+            <button type="button" onClick={eliminar}>
+              Eliminar
+            </button>
+            <button type="button" onClick={modificar}>
+              Modificar
+            </button>
+            <button type="button" className={estilos.principal} onClick={nuevo}>
+              Nuevo
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {baja && (
+        <div className={propios.fondoModal}>
+          {baja.paso === "eliminada" ? (
+            // CU 23, paso 4: "el actor presiona cualquier tecla".
+            <div
+              className={propios.modal}
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="mensaje-baja"
+              onKeyDown={cerrarBaja}
+            >
+              <p id="mensaje-baja">Los datos de la pregunta {baja.pregunta.nombre} han sido eliminados del sistema.</p>
+              <div className={estilos.botones}>
+                <button type="button" ref={botonCerrarRef} className={estilos.principal} onClick={cerrarBaja}>
+                  Aceptar
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className={propios.modal} role="alertdialog" aria-modal="true" aria-labelledby="mensaje-baja">
+              <p id="mensaje-baja">Los datos de la pregunta {baja.pregunta.nombre} serán eliminados del sistema.</p>
+              <div className={estilos.botones}>
+                {/* Flujo 3.A: CANCELAR termina el CU sin cambios. */}
+                <button type="button" onClick={() => setBaja(null)} disabled={baja.paso === "eliminando"} autoFocus>
+                  CANCELAR
+                </button>
+                <button type="button" className={propios.peligro} onClick={confirmarBaja} disabled={baja.paso === "eliminando"}>
+                  ELIMINAR
+                </button>
+              </div>
+            </div>
           )}
         </div>
-      </main>
-    </div>
+      )}
+    </MarcoAplicacion>
   );
 }
