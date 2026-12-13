@@ -43,6 +43,12 @@ public class Opcion {
         this.texto = texto;
     }
 
+    public void actualizar(Integer ordenVisualizacion, Integer ponderacion, String texto) {
+        this.ordenVisualizacion = ordenVisualizacion;
+        this.ponderacion = ponderacion;
+        this.texto = texto;
+    }
+
     public static Builder builder() {
         return new Builder();
     }
