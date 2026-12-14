@@ -196,7 +196,7 @@ curl.exe -X POST http://localhost:8080/api/cuestionarios/ingresar `
 curl.exe -X POST http://localhost:8080/api/cuestionarios/{idCuestionario}/comenzar
 ```
 
-Para probarlo en pantalla, primero creá una evaluación en `/evaluaciones`. Por ejemplo, buscá a Lucía Gómez (DNI `38111222`) y elegí el puesto `DEV01`. Después ingresá en `/cuestionario` con su documento y la clave generada. El candidato responde cada bloque con `POST /api/cuestionarios/{id}/bloques/{nroBloque}/responder` y consulta el puntaje con `GET /api/cuestionarios/{id}/resultado`.
+Para probarlo en pantalla, primero creá una evaluación en `/evaluaciones`. Por ejemplo, buscá a Lucía Gómez (DNI `38111222`) y elegí el puesto «Desarrollador Backend Java» (`PUE-DEV`), que tiene preguntas cargadas. Después ingresá en `/cuestionario` con su documento y la clave generada. El candidato responde cada bloque con `POST /api/cuestionarios/{id}/bloques/{nroBloque}/responder` y consulta el puntaje con `GET /api/cuestionarios/{id}/resultado`.
 
 ## Patrones de diseño implementados
 
