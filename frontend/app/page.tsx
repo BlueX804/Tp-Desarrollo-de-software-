@@ -32,8 +32,8 @@ export default function Home() {
             </div>
             <TarjetaAcceso href="/candidatos" icono="♙" titulo="Ver candidatos" descripcion="Consultá las fichas registradas." />
             <TarjetaAcceso href="/candidatos/importar" icono="↑" titulo="Importar candidatos" descripcion="Cargá archivos CSV para incorporar candidatos." />
-            <TarjetaAcceso href="/evaluaciones/nueva" icono="◷" titulo="Evaluar a un candidato" descripcion="Prepará una evaluación para un puesto." />
-            <TarjetaAcceso href="/cuestionarios" icono="▤" titulo="Completar cuestionario" descripcion="Ingresá una clave y completá el cuestionario." />
+            <TarjetaAcceso href="/evaluaciones" icono="◷" titulo="Evaluar a candidatos" descripcion="Seleccioná candidatos, asigná puesto y generá claves de evaluación." />
+            <TarjetaAcceso href="/cuestionario" icono="▤" titulo="Completar cuestionario" descripcion="Ingresá con documento y clave para responder la evaluación asignada." />
             <TarjetaAcceso href="/funcionalidades-en-proceso/cu032" icono="✓" titulo="Finalizar cuestionarios" descripcion="Consultá el flujo previsto para finalizar cuestionarios." />
           </section>
 
