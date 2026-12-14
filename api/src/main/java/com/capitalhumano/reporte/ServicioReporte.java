@@ -151,7 +151,7 @@ public class ServicioReporte {
                     .orElseThrow(() -> new NegocioException(HttpStatus.NOT_FOUND, "EVALUACION_INEXISTENTE",
                             "La evaluación seleccionada no pertenece al puesto " + puesto.nombre() + "."));
             if (elegida.evaluacionesCompletadas() == 0) {
-                throw new NegocioException(HttpStatus.UNPROCESSABLE_ENTITY, "SIN_EVALUACIONES_COMPLETADAS",
+                throw new NegocioException(HttpStatus.UNPROCESSABLE_CONTENT, "SIN_EVALUACIONES_COMPLETADAS",
                         "La evaluación seleccionada no tiene cuestionarios completados.");
             }
         }
@@ -183,12 +183,12 @@ public class ServicioReporte {
 
     private void validarQueHayaEvaluacionesCompletadas(PuestoInfo puesto, List<EvaluacionOrdenMeritoDTO> evaluaciones) {
         if (evaluaciones.isEmpty()) {
-            throw new NegocioException(HttpStatus.UNPROCESSABLE_ENTITY, "PUESTO_SIN_EVALUACIONES",
+            throw new NegocioException(HttpStatus.UNPROCESSABLE_CONTENT, "PUESTO_SIN_EVALUACIONES",
                     "El puesto " + puesto.nombre() + " no tiene evaluaciones asignadas.");
         }
         long completadas = evaluaciones.stream().mapToLong(EvaluacionOrdenMeritoDTO::evaluacionesCompletadas).sum();
         if (completadas == 0) {
-            throw new NegocioException(HttpStatus.UNPROCESSABLE_ENTITY, "SIN_EVALUACIONES_COMPLETADAS",
+            throw new NegocioException(HttpStatus.UNPROCESSABLE_CONTENT, "SIN_EVALUACIONES_COMPLETADAS",
                     "No se ha completado ninguna evaluación para el puesto " + puesto.nombre() + ".");
         }
     }
