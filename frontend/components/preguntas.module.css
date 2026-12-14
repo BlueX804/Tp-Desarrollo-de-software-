@@ -1,0 +1,140 @@
+/* Estilos propios de las pantallas de preguntas (CU 20 a 23). El resto sale de formularioAlta.module.css. */
+
+/* La grilla de preguntas y la de opciones necesitan más ancho que los formularios de alta. */
+.contenedorAncho {
+  max-width: 960px;
+}
+
+/* Criterios de búsqueda del CU 20 en una fila: competencia, factor, nombre y Buscar. */
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.filtros .botones {
+  justify-content: flex-start;
+}
+
+@media (max-width: 760px) {
+  .filtros {
+    grid-template-columns: 1fr;
+  }
+}
+
+.grilla {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  max-height: 24rem;
+  overflow-y: auto;
+  background: #fff;
+}
+
+.grilla table {
+  width: 100%;
+}
+
+.grilla tbody tr {
+  cursor: pointer;
+}
+
+.grilla tbody tr:hover {
+  background: #eef3f8;
+}
+
+.grilla .seleccionada,
+.grilla .seleccionada:hover {
+  background: #d6e4f0;
+  outline: 2px solid #1f4e79;
+  outline-offset: -2px;
+}
+
+.textoPregunta {
+  color: #4a5568;
+  font-size: 0.875rem;
+}
+
+.vacio {
+  margin: 0;
+  padding: 1rem;
+  color: #4a5568;
+}
+
+/* Grilla de opciones del formulario: Orden (sólo lectura), Texto y Ponderación. */
+.opciones input[name^="texto-"] {
+  width: 100%;
+}
+
+.opciones input[name^="ponderacion-"] {
+  width: 5rem;
+}
+
+.orden {
+  width: 4rem;
+  text-align: center;
+  font-weight: 600;
+}
+
+.pieOpciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.5rem;
+}
+
+.pieOpciones button {
+  padding: 0.35rem 0.9rem;
+  border: 1px solid #555;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.suma {
+  font-weight: 600;
+}
+
+.sumaCorrecta {
+  color: #2e7d32;
+}
+
+.sumaIncorrecta {
+  color: #c62828;
+}
+
+.soloLectura {
+  background: #eceff1;
+  color: #37474f;
+}
+
+/* Confirmación de baja (CU 23): ventana con ELIMINAR y CANCELAR. */
+.fondoModal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.45);
+  z-index: 50;
+}
+
+.modal {
+  width: min(480px, 100%);
+  padding: 1.25rem;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.25);
+}
+
+.modal p {
+  margin: 0 0 1rem;
+  line-height: 1.45;
+}
+
+.peligro {
+  background: #c62828 !important;
+  border-color: #c62828 !important;
+  color: #fff;
+}

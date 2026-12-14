@@ -1,4 +1,10 @@
-export const metadata = { title: "Capit@l Humano" };
+import type { Metadata } from 'next';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'Capit@l Humano',
+  description: 'Sistema de Evaluación de Competencias',
+};
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

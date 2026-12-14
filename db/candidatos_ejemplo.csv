@@ -1,0 +1,4 @@
+nro_candidato,tipo_documento,nro_documento,nombre,apellido,fecha_nacimiento,genero,email,escolaridad,nacionalidad
+10001,DNI,40111222,Ana,Paz,1990-02-14,M,ana.paz@example.com,Universitario,Argentina
+10002,DNI,40111222,Bruno,Luz,1988-11-03,H,bruno.luz@example.com,Secundario,Argentina
+10003,DNI,40333444,Camila,Rios,1993-07-21,X,camila.rios@example.com,Terciario,Argentina

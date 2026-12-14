@@ -1,0 +1,211 @@
+import Link from "next/link";
+import BarraSuperior from "./BarraSuperior";
+import MenuPrincipal from "./MenuPrincipal";
+import { AREAS_CASOS, CASOS_EN_PROCESO, rutaCasoEnProceso, type CasoEnProceso } from "../lib/casosEnProceso";
+import styles from "./PantallasEnProceso.module.css";
+
+function Catalogo() {
+  return (
+    <>
+      <p className={styles.eyebrow}>ESTADO DEL SISTEMA</p>
+      <h1>Funcionalidades en desarrollo</h1>
+      <p className={styles.intro}>Estas pantallas anticipan funcionalidades que todavía no están disponibles. Los enlaces muestran su estado y el diseño previsto; no ejecutan operaciones.</p>
+      <div className={styles.catalog}>
+        {AREAS_CASOS.map((area) => {
+          const casos = CASOS_EN_PROCESO.filter((caso) => caso.area === area.id);
+          return (
+            <section className={styles.catalogSection} aria-labelledby={`area-${area.id}`} key={area.id}>
+              <div className={styles.catalogHeading}>
+                <h2 id={`area-${area.id}`}>{area.titulo}</h2>
+                <p>{area.descripcion}</p>
+              </div>
+              <div className={styles.caseList}>
+                {casos.map((caso) => (
+                  <Link className={styles.caseCard} href={rutaCasoEnProceso(caso)} key={caso.codigo}>
+                    <span className={styles.caseCopy}>
+                      <strong>{caso.titulo}</strong>
+                      <small>{caso.descripcion}</small>
+                    </span>
+                    <span className={styles.status}>En desarrollo</span>
+                    <span className={styles.cardArrow} aria-hidden="true">→</span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function AvisoEnProceso() {
+  return (
+    <div className={styles.notice} role="status">
+      <span className={styles.noticeIcon} aria-hidden="true">i</span>
+      <div>
+        <strong>Funcionalidad en proceso</strong>
+        <p>La pantalla es una vista previa del flujo previsto. Todavía no consulta ni modifica información del sistema.</p>
+      </div>
+    </div>
+  );
+}
+
+function VistaOrdenMerito() {
+  return (
+    <section className={styles.preview} aria-label="Vista previa del orden de mérito">
+      <div className={styles.previewHeading}>
+        <div><h2>Búsqueda de puestos</h2><p>Seleccioná un puesto para preparar su orden de mérito.</p></div>
+        <span className={styles.previewTag}>Vista previa</span>
+      </div>
+      <fieldset className={styles.disabledForm} disabled aria-label="Filtros de búsqueda previstos">
+        <div className={styles.filters}>
+          <label>Código<input placeholder="Código del puesto" /></label>
+          <label>Nombre del puesto<input placeholder="Nombre del puesto" /></label>
+          <label>Empresa<input placeholder="Nombre de la empresa" /></label>
+        </div>
+        <div className={styles.buttons}>
+          <button className={styles.primaryButton} type="button">Buscar</button>
+          <button className={styles.secondaryButton} type="button">Cancelar</button>
+        </div>
+      </fieldset>
+
+      <div className={styles.tableHeading}>
+        <div><h3>Puestos coincidentes</h3><p>Los resultados aparecerán al habilitarse la búsqueda.</p></div>
+      </div>
+      <div className={styles.tableWrap}>
+        <table>
+          <thead><tr><th>Código</th><th>Nombre del puesto</th><th>Empresa</th><th>Candidatos</th><th>Evaluaciones completas</th><th>Acción</th></tr></thead>
+          <tbody><tr><td className={styles.emptyCell} colSpan={6}>La lista de puestos estará disponible cuando se implemente esta funcionalidad.</td></tr></tbody>
+        </table>
+      </div>
+
+      <div className={styles.reportPreview}>
+        <h3>El reporte previsto incluirá</h3>
+        <div className={styles.reportColumns}>
+          <div><strong>Orden de mérito</strong><span>Candidatos con cuestionarios completos que alcanzaron las ponderaciones mínimas, ordenados por puntaje.</span></div>
+          <div><strong>Otros estados</strong><span>Candidatos incompletos o que no alcanzaron las ponderaciones mínimas.</span></div>
+        </div>
+        <div className={styles.reportFields}>Tipo de documento · N.º de documento · Apellido · Nombre · Puntaje obtenido · Datos adicionales</div>
+        <button className={styles.secondaryButton} type="button" disabled>Imprimir reporte</button>
+      </div>
+    </section>
+  );
+}
+
+function VistaGestionPuestos() {
+  return (
+    <section className={styles.preview} aria-label="Vista previa de gestión de puestos">
+      <div className={styles.previewHeading}>
+        <div><h2>Puestos o funciones</h2><p>Buscá y administrá los puestos registrados.</p></div>
+        <span className={styles.previewTag}>Vista previa</span>
+      </div>
+      <fieldset className={styles.disabledForm} disabled aria-label="Filtros de puestos previstos">
+        <div className={styles.filters}>
+          <label>Empresa<input placeholder="Nombre de la empresa" /></label>
+          <label>Puesto<input placeholder="Nombre del puesto" /></label>
+          <label>Código<input placeholder="Código" /></label>
+        </div>
+        <div className={styles.buttons}>
+          <button className={styles.primaryButton} type="button">Buscar</button>
+          <button className={styles.secondaryButton} type="button">Limpiar</button>
+          <button className={styles.secondaryButton} type="button">Nuevo puesto</button>
+        </div>
+      </fieldset>
+      <div className={styles.tableWrap}>
+        <table>
+          <thead><tr><th>Código</th><th>Puesto o función</th><th>Empresa</th><th>Acciones</th></tr></thead>
+          <tbody><tr><td className={styles.emptyCell} colSpan={4}>Los puestos aparecerán al habilitarse la búsqueda.</td></tr></tbody>
+        </table>
+      </div>
+      <p className={styles.previewFootnote}>Las acciones para modificar o dar de baja y la paginación estarán disponibles en la versión funcional.</p>
+    </section>
+  );
+}
+
+function VistaReporteComparativo() {
+  return (
+    <section className={styles.preview} aria-label="Vista previa del reporte comparativo">
+      <div className={styles.previewHeading}>
+        <div><h2>Reporte comparativo</h2><p>Elegí una empresa y un puesto para consultar las evaluaciones.</p></div>
+        <span className={styles.previewTag}>Vista previa</span>
+      </div>
+      <fieldset className={styles.disabledForm} disabled aria-label="Filtros del reporte previstos">
+        <div className={styles.filters}>
+          <label>Empresa<input placeholder="Seleccionar empresa" /></label>
+          <label>Puesto o función<input placeholder="Seleccionar puesto" /></label>
+          <label>Candidato<input placeholder="Seleccionar candidato" /></label>
+        </div>
+        <div className={styles.buttons}>
+          <button className={styles.primaryButton} type="button">Buscar</button>
+          <button className={styles.secondaryButton} type="button">Cancelar</button>
+        </div>
+      </fieldset>
+      <div className={styles.evaluationColumns}>
+        <div className={styles.selectionPanel}>
+          <h3>Candidatos evaluados</h3>
+          <div className={styles.placeholderRow}>Los candidatos del puesto aparecerán acá.</div>
+        </div>
+        <div className={styles.selectionPanel}>
+          <h3>Comparación por competencia</h3>
+          <div className={styles.comparisonLegend}><span>Requerido</span><span>Obtenido</span><span>Diferencia</span></div>
+          <div className={styles.chartPlaceholder} aria-label="Gráfico comparativo previsto"><span /><span /><span /></div>
+        </div>
+      </div>
+      <div className={styles.tableWrap}>
+        <table><thead><tr><th>Competencia</th><th>Requerido</th><th>Obtenido</th><th>Diferencia</th></tr></thead>
+          <tbody><tr><td className={styles.emptyCell} colSpan={4}>Seleccioná un candidato para ver sus resultados.</td></tr></tbody>
+        </table>
+      </div>
+      <div className={styles.buttons}>
+        <button className={styles.secondaryButton} type="button" disabled>Imprimir</button>
+        <button className={styles.secondaryButton} type="button" disabled>Cancelar</button>
+      </div>
+    </section>
+  );
+}
+
+function DetalleCaso({ caso }: { caso: CasoEnProceso }) {
+  return (
+    <>
+      <div className={styles.detailHeading}>
+        <div>
+          <p className={styles.eyebrow}>FUNCIONALIDAD EN PROCESO</p>
+          <h1>{caso.titulo}</h1>
+          <p className={styles.intro}>{caso.descripcion}</p>
+        </div>
+        <Link className={styles.backLink} href="/funcionalidades-en-proceso">← Ver todos los casos</Link>
+      </div>
+      <AvisoEnProceso />
+      {caso.codigo === "CU028" && <VistaOrdenMerito />}
+      {caso.codigo === "CU008" && <VistaGestionPuestos />}
+      {caso.codigo === "CU027" && <VistaReporteComparativo />}
+      {!["CU008", "CU027", "CU028"].includes(caso.codigo) && (
+        <section className={styles.genericPreview}>
+          <span className={styles.genericIcon} aria-hidden="true">◷</span>
+          <div>
+            <h2>Pantalla en preparación</h2>
+            <p>El diseño y las acciones de este caso de uso se habilitarán en una próxima versión.</p>
+            <p className={styles.scope}>{caso.descripcion}</p>
+          </div>
+        </section>
+      )}
+    </>
+  );
+}
+
+export default function PantallasEnProceso({ caso }: { caso?: CasoEnProceso }) {
+  const pagina = caso ? caso.titulo : "Casos en desarrollo";
+
+  return (
+    <div className={styles.shell}>
+      <MenuPrincipal activePath={caso ? rutaCasoEnProceso(caso) : "/funcionalidades-en-proceso"} />
+      <main className={styles.main}>
+        <BarraSuperior pagina={pagina} />
+        <div className={styles.content}>
+          {caso ? <DetalleCaso caso={caso} /> : <Catalogo />}
+        </div>
+      </main>
+    </div>
+  );
+}
