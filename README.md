@@ -117,8 +117,8 @@ Las rutas principales mínimas de la entrega están disponibles en:
 - CU09: `http://localhost:3000/puestos/nuevo`
 - CU20–CU23: `http://localhost:3000/preguntas`
 - CU24/CU29: `http://localhost:3000/preguntas/opciones`
-- CU25: `http://localhost:3000/evaluaciones/nueva`
-- CU26: `http://localhost:3000/cuestionarios`
+- CU25: `http://localhost:3000/evaluaciones`
+- CU26: `http://localhost:3000/cuestionario` (también desde la pestaña «Realizar cuestionario» del login)
 - CU28: `http://localhost:3000/orden-meritos`
 
 ## Endpoints principales
@@ -135,10 +135,16 @@ DELETE /api/preguntas/{id}
 GET  /api/preguntas/{idPregunta}/opciones
 POST /api/preguntas/{idPregunta}/opciones
 GET  /api/opciones
+GET  /api/evaluaciones/candidatos
+POST /api/evaluaciones/validar-candidatos
+GET  /api/evaluaciones/puestos
+GET  /api/evaluaciones/puestos/{idPuesto}/validar
 POST /api/evaluaciones
-GET  /api/cuestionarios/acceso/{clave}
-POST /api/cuestionarios/{clave}/iniciar
-POST /api/cuestionarios/{clave}/completar
+GET  /api/evaluaciones/{id}/exportar
+POST /api/cuestionarios/ingresar
+POST /api/cuestionarios/{id}/comenzar
+POST /api/cuestionarios/{id}/bloques/{nroBloque}/responder
+GET  /api/cuestionarios/{id}/resultado
 GET  /api/reportes/orden-merito/filtros
 GET  /api/reportes/orden-merito/puestos
 GET  /api/reportes/orden-merito/puestos/{idPuesto}/reporte
@@ -176,18 +182,21 @@ Ejemplo CU25:
 ```powershell
 curl.exe -b cookies.txt -X POST http://localhost:8080/api/evaluaciones `
   -H "Content-Type: application/json" `
-  -d '{\"idPuesto\":1,\"idCandidato\":1,\"codigo\":\"EVAL-001\",\"duracionEnMinutos\":60,\"cantPreguntasPorBloque\":10}'
+  -d '{\"idPuesto\":100,\"idsCandidatos\":[100,101],\"duracionEnMinutos\":30,\"cantPreguntasPorBloque\":5}'
 ```
+
+La respuesta incluye la clave de ingreso de cada candidato. `GET /api/evaluaciones/{id}/exportar` descarga esas claves en un archivo Excel.
 
 Ejemplo CU26:
 
 ```powershell
-curl.exe http://localhost:8080/api/cuestionarios/acceso/EV-DEMO-001
-curl.exe -X POST http://localhost:8080/api/cuestionarios/EV-DEMO-001/iniciar
-curl.exe -X POST http://localhost:8080/api/cuestionarios/EV-DEMO-001/completar `
+curl.exe -X POST http://localhost:8080/api/cuestionarios/ingresar `
   -H "Content-Type: application/json" `
-  -d '{\"puntajeTotal\":8.5}'
+  -d '{\"tipoDocumento\":\"DNI\",\"nroDocumento\":\"38111222\",\"claveIngreso\":\"<clave generada en CU25>\"}'
+curl.exe -X POST http://localhost:8080/api/cuestionarios/{idCuestionario}/comenzar
 ```
+
+Para probarlo en pantalla, primero creá una evaluación en `/evaluaciones`. Por ejemplo, buscá a Lucía Gómez (DNI `38111222`) y elegí el puesto `DEV01`. Después ingresá en `/cuestionario` con su documento y la clave generada. El candidato responde cada bloque con `POST /api/cuestionarios/{id}/bloques/{nroBloque}/responder` y consulta el puntaje con `GET /api/cuestionarios/{id}/resultado`.
 
 ## Patrones de diseño implementados
 
