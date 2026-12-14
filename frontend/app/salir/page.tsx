@@ -24,7 +24,7 @@ export default function SalirPage() {
       sessionStorage.removeItem("refreshToken");
       localStorage.removeItem("accessToken");
       localStorage.removeItem("refreshToken");
-      router.replace("/");
+      router.replace("/login");
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo cerrar la sesión.");
     }
