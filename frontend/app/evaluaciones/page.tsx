@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import { useState } from 'react';
+import BarraSuperior from '@/components/BarraSuperior';
+import MenuPrincipal from '@/components/MenuPrincipal';
 import {
   ApiError,
   apiFetch,
@@ -11,18 +12,12 @@ import {
   PaginaCandidatosDTO,
   PuestoEvaluacionDTO,
 } from '@/lib/api';
+import styles from './evaluaciones.module.css';
 
 type PasoCU25 = 'SELECCION' | 'RESUMEN';
 
 export default function EvaluarCandidatosPage() {
-  // Sesión de Consultor (CU 01)
-  const [usuarioConsultor, setUsuarioConsultor] = useState<string | null>(null);
-  const [verificandoSesion, setVerificandoSesion] = useState(true);
-  const [loginUser, setLoginUser] = useState('');
-  const [loginPass, setLoginPass] = useState('');
-  const [loginError, setLoginError] = useState<string | null>(null);
-
-  // Flujo CU 25
+  // Flujo CU 25 (la sesión del consultor se inicia desde «Mi perfil» en la barra superior)
   const [paso, setPaso] = useState<PasoCU25>('SELECCION');
   const [cargando, setCargando] = useState(false);
 
@@ -53,38 +48,6 @@ export default function EvaluarCandidatosPage() {
   const [modalErrorItems, setModalErrorItems] = useState<string[]>([]);
   const [evaluacionCreada, setEvaluacionCreada] = useState<EvaluacionCreadaDTO | null>(null);
   const [modalExportarAbierto, setModalExportarAbierto] = useState(false);
-
-  useEffect(() => {
-    apiFetch<{ usuario: string }>('/api/auth/yo')
-      .then((res) => setUsuarioConsultor(res.usuario))
-      .catch(() => setUsuarioConsultor(null))
-      .finally(() => setVerificandoSesion(false));
-  }, []);
-
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    setCargando(true);
-    try {
-      const res = await apiFetch<{ usuario: string }>('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ usuario: loginUser.trim(), contrasenia: loginPass }),
-      });
-      setUsuarioConsultor(res.usuario);
-    } catch (err: unknown) {
-      setLoginError(err instanceof Error ? err.message : 'Credenciales inválidas');
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  const handleLogout = async () => {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'}/api/auth/logout`, {
-      method: 'POST',
-      credentials: 'include',
-    });
-    setUsuarioConsultor(null);
-  };
 
   const buscarPagina = async (page = 0) => {
     if (!filtroNombre.trim() && !filtroApellido.trim() && !filtroNro.trim()) {
@@ -214,423 +177,306 @@ export default function EvaluarCandidatosPage() {
     setPaso('SELECCION');
   };
 
-  if (verificandoSesion) {
-    return <div style={{ padding: '3rem', textAlign: 'center' }}>Cargando...</div>;
-  }
-
-  if (!usuarioConsultor) {
-    return (
-      <div className="card" style={{ maxWidth: 420, margin: '4rem auto' }}>
-        <h2 style={{ marginTop: 0 }}>Capital Humano — Ingreso Consultor</h2>
-        <p style={{ color: 'var(--muted)', fontSize: '0.9rem' }}>
-          Iniciá sesión para gestionar evaluaciones de candidatos.
-        </p>
-        {loginError && <div className="error-text" style={{ marginBottom: '1rem' }}>{loginError}</div>}
-        <form onSubmit={handleLogin}>
-          <div style={{ marginBottom: '1rem' }}>
-            <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Usuario</label>
-            <input className="input" type="text" required value={loginUser} onChange={(e) => setLoginUser(e.target.value)} />
-          </div>
-          <div style={{ marginBottom: '1.25rem' }}>
-            <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Contraseña</label>
-            <input className="input" type="password" required value={loginPass} onChange={(e) => setLoginPass(e.target.value)} />
-          </div>
-          <button type="submit" className="btn btn-dark" style={{ width: '100%' }} disabled={cargando}>
-            {cargando ? 'Ingresando...' : 'Iniciar Sesión'}
-          </button>
-        </form>
-      </div>
-    );
-  }
+  const encabezadoCandidatos = (
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Apellido</th>
+        <th>Número Candidato</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+  );
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh' }}>
-      <aside
-        style={{
-          width: 240,
-          background: '#1f2328',
-          color: '#f3f4f6',
-          padding: '1.5rem 1rem',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          flexShrink: 0,
-        }}
-      >
-        <div>
-          <Link href="/" style={{ color: '#fff', fontWeight: 800, fontSize: '1.25rem', textDecoration: 'none', display: 'block', marginBottom: '2rem' }}>
-            Capital Humano
-          </Link>
+    <div className={styles.shell}>
+      <MenuPrincipal activePath="/evaluaciones" />
+      <main className={styles.main}>
+        <BarraSuperior pagina="Evaluar candidatos" mostrarCandidatos />
+        <section className={styles.content}>
+          <h1 className={styles.titulo}>Evaluar candidatos</h1>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#9ca3af', fontWeight: 700, marginBottom: '0.5rem' }}>
-              Evaluaciones
-            </div>
-            <div
-              onClick={reiniciarFlujo}
-              style={{
-                padding: '0.5rem 0.75rem',
-                borderRadius: 6,
-                background: '#374151',
-                fontWeight: 600,
-                fontSize: '0.9rem',
-                cursor: 'pointer',
-                display: 'flex',
-                justifyContent: 'space-between',
-              }}
-            >
-              <span>Evaluar Candidatos</span>
-              <span>&gt;</span>
-            </div>
-            <div style={{ padding: '0.5rem 0.75rem', fontSize: '0.9rem', color: '#9ca3af', display: 'flex', justifyContent: 'space-between' }}>
-              <span>Importar Candidatos</span>
-              <span>&gt;</span>
-            </div>
-          </div>
+          {paso === 'SELECCION' && (
+            <>
+              <div className={styles.panel}>
+                <p className={styles.panelTitulo}>Filtrar candidatos</p>
+                <form
+                  className={styles.filtros}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    buscarPagina(0);
+                  }}
+                >
+                  <label className={styles.campo}>
+                    Nombre
+                    <input
+                      className={styles.entrada}
+                      placeholder="Ingrese nombre del candidato"
+                      value={filtroNombre}
+                      onChange={(e) => setFiltroNombre(e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.campo}>
+                    Apellido
+                    <input
+                      className={styles.entrada}
+                      placeholder="Ingrese apellido del candidato"
+                      value={filtroApellido}
+                      onChange={(e) => setFiltroApellido(e.target.value)}
+                    />
+                  </label>
+                  <label className={styles.campo}>
+                    Número Candidato
+                    <input
+                      className={styles.entrada}
+                      placeholder="Ingrese número de candidato"
+                      value={filtroNro}
+                      onChange={(e) => setFiltroNro(e.target.value)}
+                    />
+                  </label>
+                  <button type="submit" className={styles.boton} disabled={cargando}>
+                    Buscar
+                  </button>
+                </form>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#9ca3af', fontWeight: 700, marginBottom: '0.5rem' }}>
-              Reportes
-            </div>
-            {['Orden de mérito', 'Reporte comparativo', 'Exportar resultados'].map((item) => (
-              <div key={item} style={{ padding: '0.45rem 0.75rem', fontSize: '0.9rem', color: '#9ca3af', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{item}</span>
-                <span>&gt;</span>
+                {errorFiltro && <p className={styles.errorCampo} role="alert">{errorFiltro}</p>}
               </div>
-            ))}
-          </div>
 
-          <div>
-            <div style={{ fontSize: '0.78rem', textTransform: 'uppercase', color: '#9ca3af', fontWeight: 700, marginBottom: '0.5rem' }}>
-              Parámetros del sistema
-            </div>
-            {['Puestos', 'Competencias', 'Factores', 'Preguntas'].map((item) => (
-              <div key={item} style={{ padding: '0.45rem 0.75rem', fontSize: '0.9rem', color: '#9ca3af', display: 'flex', justifyContent: 'space-between' }}>
-                <span>{item}</span>
-                <span>&gt;</span>
-              </div>
-            ))}
-          </div>
-        </div>
+              {paginaData && (
+                <div className={styles.bloque}>
+                  <div className={styles.tablaWrap}>
+                    <table className={styles.tabla}>
+                      {encabezadoCandidatos}
+                      <tbody>
+                        {paginaData.contenido.length === 0 ? (
+                          <tr>
+                            <td colSpan={4} className={styles.vacia}>
+                              No se encontraron candidatos con esos criterios.
+                            </td>
+                          </tr>
+                        ) : (
+                          paginaData.contenido.map((c) => {
+                            const yaAgregado = seleccionados.some((s) => s.id === c.id);
+                            return (
+                              <tr key={c.id}>
+                                <td>{c.nombre}</td>
+                                <td>{c.apellido}</td>
+                                <td>{c.nroCandidato}</td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className={styles.botonChico}
+                                    disabled={yaAgregado}
+                                    onClick={() => agregarCandidato(c)}
+                                  >
+                                    {yaAgregado ? 'Agregado' : 'Agregar'}
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          style={{
-            background: 'none',
-            border: '1px solid #4b5563',
-            color: '#f3f4f6',
-            padding: '0.55rem',
-            borderRadius: 6,
-            cursor: 'pointer',
-            fontWeight: 600,
-          }}
-        >
-          Cerrar Sesión
-        </button>
-      </aside>
-
-      <main style={{ flex: 1, padding: '2rem 2.5rem', maxWidth: 1050 }}>
-        <h1 style={{ marginTop: 0, fontSize: '1.6rem', marginBottom: '1.5rem' }}>Evaluar Candidatos</h1>
-
-        {paso === 'SELECCION' && (
-          <>
-            <div className="card" style={{ marginBottom: '1.5rem' }}>
-              <div style={{ fontWeight: 700, marginBottom: '0.75rem' }}>Filtrar:</div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  buscarPagina(0);
-                }}
-                style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr auto', gap: '0.75rem', alignItems: 'end' }}
-              >
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Nombre</label>
-                  <input
-                    className="input"
-                    placeholder="Ingrese nombre del candidato"
-                    value={filtroNombre}
-                    onChange={(e) => setFiltroNombre(e.target.value)}
-                  />
+                  {paginaData.totalPaginas > 1 && (
+                    <div className={styles.paginador}>
+                      <button
+                        type="button"
+                        aria-label="Página anterior"
+                        disabled={paginaData.pagina === 0}
+                        onClick={() => buscarPagina(paginaData.pagina - 1)}
+                      >
+                        &larr;
+                      </button>
+                      {Array.from({ length: paginaData.totalPaginas }, (_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          className={idx === paginaData.pagina ? styles.actual : undefined}
+                          onClick={() => buscarPagina(idx)}
+                        >
+                          {idx + 1}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        aria-label="Página siguiente"
+                        disabled={paginaData.pagina + 1 >= paginaData.totalPaginas}
+                        onClick={() => buscarPagina(paginaData.pagina + 1)}
+                      >
+                        &rarr;
+                      </button>
+                    </div>
+                  )}
                 </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Apellido</label>
-                  <input
-                    className="input"
-                    placeholder="Ingrese apellido del candidato"
-                    value={filtroApellido}
-                    onChange={(e) => setFiltroApellido(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>Número Candidato</label>
-                  <input
-                    className="input"
-                    placeholder="Ingrese número de candidato"
-                    value={filtroNro}
-                    onChange={(e) => setFiltroNro(e.target.value)}
-                  />
-                </div>
-                <button type="submit" className="btn btn-dark" disabled={cargando}>
-                  Buscar
-                </button>
-              </form>
+              )}
 
-              {errorFiltro && <div className="error-text" style={{ marginTop: '0.6rem' }}>{errorFiltro}</div>}
-            </div>
-
-            {paginaData && (
-              <div style={{ marginBottom: '2rem' }}>
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Nombre</th>
-                      <th>Apellido</th>
-                      <th>Número Candidato</th>
-                      <th>Acción</th>
-                    </tr>
-                  </thead>
+              <h2 className={styles.subtitulo}>Candidatos seleccionados</h2>
+              <div className={styles.tablaWrap}>
+                <table className={styles.tabla}>
+                  {encabezadoCandidatos}
                   <tbody>
-                    {paginaData.contenido.length === 0 ? (
+                    {seleccionados.length === 0 ? (
                       <tr>
-                        <td colSpan={4} style={{ textAlign: 'center', color: 'var(--muted)' }}>
-                          No se encontraron candidatos con esos criterios.
+                        <td colSpan={4} className={styles.vacia}>
+                          Aún no hay candidatos seleccionados.
                         </td>
                       </tr>
                     ) : (
-                      paginaData.contenido.map((c) => {
-                        const yaAgregado = seleccionados.some((s) => s.id === c.id);
-                        return (
-                          <tr key={c.id}>
-                            <td>{c.nombre}</td>
-                            <td>{c.apellido}</td>
-                            <td>{c.nroCandidato}</td>
-                            <td>
-                              <button
-                                type="button"
-                                className="btn btn-outline btn-sm"
-                                disabled={yaAgregado}
-                                onClick={() => agregarCandidato(c)}
-                              >
-                                {yaAgregado ? 'Agregado' : 'Agregar'}
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
+                      seleccionados.map((c) => (
+                        <tr key={c.id}>
+                          <td>{c.nombre}</td>
+                          <td>{c.apellido}</td>
+                          <td>{c.nroCandidato}</td>
+                          <td>
+                            <button type="button" className={styles.botonChico} onClick={() => quitarCandidato(c.id)}>
+                              Quitar
+                            </button>
+                          </td>
+                        </tr>
+                      ))
                     )}
                   </tbody>
                 </table>
-
-                {paginaData.totalPaginas > 1 && (
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '0.4rem', marginTop: '0.85rem' }}>
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      disabled={paginaData.pagina === 0}
-                      onClick={() => buscarPagina(paginaData.pagina - 1)}
-                    >
-                      &larr;
-                    </button>
-                    {Array.from({ length: paginaData.totalPaginas }, (_, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        className={`btn btn-sm ${idx === paginaData.pagina ? 'btn-dark' : 'btn-outline'}`}
-                        onClick={() => buscarPagina(idx)}
-                      >
-                        {idx + 1}
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      className="btn btn-outline btn-sm"
-                      disabled={paginaData.pagina + 1 >= paginaData.totalPaginas}
-                      onClick={() => buscarPagina(paginaData.pagina + 1)}
-                    >
-                      &rarr;
-                    </button>
-                  </div>
-                )}
               </div>
-            )}
 
-            <div>
-              <h3 style={{ marginBottom: '0.75rem' }}>Candidatos Seleccionados:</h3>
-              <table className="data-table">
-                <thead>
-                  <tr>
-                    <th>Nombre</th>
-                    <th>Apellido</th>
-                    <th>Número Candidato</th>
-                    <th>Acción</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {seleccionados.length === 0 ? (
-                    <tr>
-                      <td colSpan={4} style={{ textAlign: 'center', color: 'var(--muted)' }}>
-                        Aún no hay candidatos seleccionados.
-                      </td>
-                    </tr>
-                  ) : (
-                    seleccionados.map((c) => (
-                      <tr key={c.id}>
-                        <td>{c.nombre}</td>
-                        <td>{c.apellido}</td>
-                        <td>{c.nroCandidato}</td>
-                        <td>
-                          <button type="button" className="btn btn-outline btn-sm" onClick={() => quitarCandidato(c.id)}>
-                            Quitar
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.25rem' }}>
+              <div className={styles.acciones}>
                 <button
                   type="button"
-                  className="btn btn-dark"
+                  className={styles.boton}
                   disabled={seleccionados.length === 0 || cargando}
                   onClick={handleValidarCandidatosYAbrirPuesto}
                 >
                   Siguiente
                 </button>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
 
-        {paso === 'RESUMEN' && puestoValidado && (
-          <div>
-            <div className="card" style={{ marginBottom: '1.5rem' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-                <div>
-                  <div style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>Puesto seleccionado</div>
-                  <strong style={{ fontSize: '1.15rem' }}>{puestoValidado.nombre}</strong>
-                  <div style={{ fontSize: '0.92rem', marginTop: '0.25rem' }}>
-                    <strong>Empresa:</strong> {puestoValidado.empresa}
+          {paso === 'RESUMEN' && puestoValidado && (
+            <>
+              <div className={styles.panel}>
+                <div className={styles.puesto}>
+                  <div>
+                    <span className={styles.etiqueta}>Puesto seleccionado</span>
+                    <strong className={styles.puestoNombre}>{puestoValidado.nombre}</strong>
+                    <div className={styles.puestoEmpresa}>
+                      <strong>Empresa:</strong> {puestoValidado.empresa}
+                    </div>
                   </div>
+                  <button type="button" className={styles.botonSecundario} onClick={() => setModalPuestoAbierto(true)}>
+                    Cambiar puesto
+                  </button>
                 </div>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setModalPuestoAbierto(true)}>
-                  Cambiar Puesto
+
+                <div className={styles.parametros}>
+                  <label className={styles.campo}>
+                    Duración (minutos)
+                    <input
+                      className={styles.entrada}
+                      type="number"
+                      min={1}
+                      value={duracionEnMinutos}
+                      onChange={(e) => setDuracionEnMinutos(Number(e.target.value))}
+                    />
+                  </label>
+                  <label className={styles.campo}>
+                    Preguntas por bloque
+                    <input
+                      className={styles.entrada}
+                      type="number"
+                      min={1}
+                      value={cantPreguntasPorBloque}
+                      onChange={(e) => setCantPreguntasPorBloque(Number(e.target.value))}
+                    />
+                  </label>
+                  <label className={styles.campo}>
+                    Fecha de cierre (opcional)
+                    <input
+                      className={styles.entrada}
+                      type="date"
+                      value={fechaCierre}
+                      onChange={(e) => setFechaCierre(e.target.value)}
+                    />
+                  </label>
+                </div>
+              </div>
+
+              <h2 className={styles.subtitulo}>Candidatos seleccionados</h2>
+              <div className={styles.tablaWrap}>
+                <table className={styles.tabla}>
+                  {encabezadoCandidatos}
+                  <tbody>
+                    {seleccionados.map((c) => (
+                      <tr key={c.id}>
+                        <td>{c.nombre}</td>
+                        <td>{c.apellido}</td>
+                        <td>{c.nroCandidato}</td>
+                        <td>
+                          <button
+                            type="button"
+                            className={styles.botonChico}
+                            disabled={seleccionados.length <= 1}
+                            onClick={() => quitarCandidato(c.id)}
+                          >
+                            Quitar
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className={styles.accionesSeparadas}>
+                <button type="button" className={styles.botonSecundario} onClick={() => setPaso('SELECCION')} disabled={cargando}>
+                  Volver
+                </button>
+                <button type="button" className={styles.boton} onClick={handleFinalizarEvaluacion} disabled={cargando}>
+                  {cargando ? 'Generando...' : 'Finalizar'}
                 </button>
               </div>
-
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px solid var(--border)' }}>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>
-                    Duración (minutos)
-                  </label>
-                  <input
-                    className="input"
-                    type="number"
-                    min={1}
-                    value={duracionEnMinutos}
-                    onChange={(e) => setDuracionEnMinutos(Number(e.target.value))}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>
-                    Preguntas por bloque
-                  </label>
-                  <input
-                    className="input"
-                    type="number"
-                    min={1}
-                    value={cantPreguntasPorBloque}
-                    onChange={(e) => setCantPreguntasPorBloque(Number(e.target.value))}
-                  />
-                </div>
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: 4 }}>
-                    Fecha de cierre (opcional)
-                  </label>
-                  <input
-                    className="input"
-                    type="date"
-                    value={fechaCierre}
-                    onChange={(e) => setFechaCierre(e.target.value)}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <h3 style={{ marginBottom: '0.75rem' }}>Candidatos Seleccionados:</h3>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Nombre</th>
-                  <th>Apellido</th>
-                  <th>Número Candidato</th>
-                  <th>Acción</th>
-                </tr>
-              </thead>
-              <tbody>
-                {seleccionados.map((c) => (
-                  <tr key={c.id}>
-                    <td>{c.nombre}</td>
-                    <td>{c.apellido}</td>
-                    <td>{c.nroCandidato}</td>
-                    <td>
-                      <button
-                        type="button"
-                        className="btn btn-outline btn-sm"
-                        disabled={seleccionados.length <= 1}
-                        onClick={() => quitarCandidato(c.id)}
-                      >
-                        Quitar
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '1.5rem' }}>
-              <button type="button" className="btn btn-outline" onClick={() => setPaso('SELECCION')} disabled={cargando}>
-                Volver
-              </button>
-              <button type="button" className="btn btn-dark" onClick={handleFinalizarEvaluacion} disabled={cargando}>
-                {cargando ? 'Generando...' : 'Finalizar'}
-              </button>
-            </div>
-          </div>
-        )}
+            </>
+          )}
+        </section>
       </main>
 
       {modalPuestoAbierto && (
-        <div className="modal-backdrop">
-          <div className="modal-box">
-            <button type="button" className="modal-close" onClick={() => setModalPuestoAbierto(false)}>
+        <div className={styles.fondoModal}>
+          <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="titulo-modal-puesto">
+            <button type="button" className={styles.cerrarModal} aria-label="Cerrar" onClick={() => setModalPuestoAbierto(false)}>
               &times;
             </button>
-            <label style={{ display: 'block', fontWeight: 700, marginBottom: '0.5rem' }}>Puesto</label>
-            <select
-              className={`select ${errorSelectPuesto ? 'select-error' : ''}`}
-              value={idPuestoSeleccionado}
-              onChange={(e) => handleSeleccionarPuesto(e.target.value)}
-            >
-              <option value="">Seleccionar</option>
-              {puestos.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nombre}
-                </option>
-              ))}
-            </select>
+            <h2 id="titulo-modal-puesto">Seleccionar puesto</h2>
+            <label className={styles.campo}>
+              Puesto
+              <select
+                className={`${styles.entrada} ${errorSelectPuesto ? styles.entradaError : ''}`}
+                value={idPuestoSeleccionado}
+                onChange={(e) => handleSeleccionarPuesto(e.target.value)}
+              >
+                <option value="">Seleccionar</option>
+                {puestos.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nombre}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-            {errorSelectPuesto && <div className="error-text">{errorSelectPuesto}</div>}
+            {errorSelectPuesto && <p className={styles.errorCampo}>{errorSelectPuesto}</p>}
 
             {puestoValidado && (
-              <div style={{ marginTop: '1rem', fontSize: '0.92rem' }}>
-                <div style={{ marginBottom: '0.65rem' }}>
+              <div className={styles.detallePuesto}>
+                <p>
                   <strong>Empresa:</strong> {puestoValidado.empresa}
-                </div>
-                <div style={{ fontWeight: 700, marginBottom: '0.35rem' }}>Competencias</div>
-                <ul style={{ margin: 0, paddingLeft: '1.25rem' }}>
+                </p>
+                <p>
+                  <strong>Competencias</strong>
+                </p>
+                <ul>
                   {puestoValidado.competencias.map((comp) => (
                     <li key={comp.idCompetencia}>
                       {comp.nombre} ({comp.ponderacionRequerida})
@@ -640,8 +486,8 @@ export default function EvaluarCandidatosPage() {
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '1.5rem' }}>
-              <button type="button" className="btn btn-dark" onClick={handleConfirmarPuestoModal} disabled={cargando}>
+            <div className={styles.accionesModal}>
+              <button type="button" className={styles.boton} onClick={handleConfirmarPuestoModal} disabled={cargando}>
                 Siguiente
               </button>
             </div>
@@ -650,21 +496,21 @@ export default function EvaluarCandidatosPage() {
       )}
 
       {modalErrorTitulo && (
-        <div className="modal-backdrop">
-          <div className="modal-box">
-            <button type="button" className="modal-close" onClick={() => setModalErrorTitulo(null)}>
+        <div className={styles.fondoModal}>
+          <div className={styles.modal} role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-error">
+            <button type="button" className={styles.cerrarModal} aria-label="Cerrar" onClick={() => setModalErrorTitulo(null)}>
               &times;
             </button>
-            <p style={{ fontWeight: 600, marginTop: '0.25rem' }}>{modalErrorTitulo}</p>
+            <h2 id="titulo-modal-error">{modalErrorTitulo}</h2>
             {modalErrorItems.length > 0 && (
-              <ul style={{ paddingLeft: '1.25rem', marginBottom: '1.25rem' }}>
+              <ul>
                 {modalErrorItems.map((item, idx) => (
                   <li key={idx}>{item}</li>
                 ))}
               </ul>
             )}
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-              <button type="button" className="btn btn-dark" onClick={() => setModalErrorTitulo(null)}>
+            <div className={styles.acciones}>
+              <button type="button" className={styles.boton} onClick={() => setModalErrorTitulo(null)}>
                 Aceptar
               </button>
             </div>
@@ -673,17 +519,15 @@ export default function EvaluarCandidatosPage() {
       )}
 
       {modalExportarAbierto && evaluacionCreada && (
-        <div className="modal-backdrop">
-          <div className="modal-box">
-            <button type="button" className="modal-close" onClick={reiniciarFlujo}>
+        <div className={styles.fondoModal}>
+          <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="titulo-modal-exportar">
+            <button type="button" className={styles.cerrarModal} aria-label="Cerrar" onClick={reiniciarFlujo}>
               &times;
             </button>
-            <p style={{ fontWeight: 600, marginTop: '0.25rem' }}>
-              ¿Desea exportar la lista de candidatos con sus clave a un archivo excel ?
-            </p>
+            <h2 id="titulo-modal-exportar">¿Desea exportar la lista de candidatos con sus clave a un archivo excel ?</h2>
 
-            <div style={{ maxHeight: 180, overflowY: 'auto', margin: '1rem 0', fontSize: '0.85rem', border: '1px solid var(--border)', borderRadius: 6 }}>
-              <table className="data-table">
+            <div className={`${styles.tablaWrap} ${styles.listaClaves}`}>
+              <table className={styles.tabla}>
                 <thead>
                   <tr>
                     <th>Candidato</th>
@@ -703,13 +547,13 @@ export default function EvaluarCandidatosPage() {
               </table>
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1.5rem', marginTop: '1.25rem' }}>
-              <button type="button" className="btn btn-outline" onClick={reiniciarFlujo}>
+            <div className={styles.accionesModal}>
+              <button type="button" className={styles.botonSecundario} onClick={reiniciarFlujo}>
                 No
               </button>
               <button
                 type="button"
-                className="btn btn-dark"
+                className={styles.boton}
                 onClick={async () => {
                   await descargarExcelEvaluacion(evaluacionCreada.idEvaluacion);
                   reiniciarFlujo();

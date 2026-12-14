@@ -3,7 +3,7 @@
 .marca { margin: 0 0 4px; color: #208e88; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
 .tarjeta h1 { margin: 0 0 20px; color: #1d2d42; font-size: 24px; letter-spacing: -.02em; }
 .pestanias { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 20px; }
-.pestania { min-height: 38px; border: 1px solid #d7e1ea; border-radius: 6px; background: #f5f8fb; color: #354b62; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pestania { min-height: 38px; display: grid; place-items: center; box-sizing: border-box; text-decoration: none; border: 1px solid #d7e1ea; border-radius: 6px; background: #f5f8fb; color: #354b62; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .pestaniaActiva { border-color: #197f7c; background: #197f7c; color: #fff; }
 .campo { display: grid; gap: 6px; margin-bottom: 16px; }
 .campo label { color: #3a4a60; font-size: 12px; font-weight: 700; }

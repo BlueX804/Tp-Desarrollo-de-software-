@@ -9,6 +9,7 @@ import {
   ResultadoCuestionarioDTO,
   TipoDocumento,
 } from '@/lib/api';
+import styles from './cuestionario.module.css';
 
 type PasoCU26 = 'INGRESO' | 'INSTRUCCIONES' | 'BLOQUE' | 'RESULTADO';
 
@@ -214,92 +215,99 @@ export default function CompletarCuestionarioPage() {
   const sinNingunaRespuestaEnBloque =
     bloque?.preguntas.every((p) => !respuestas[p.idItemPregunta] || respuestas[p.idItemPregunta].length === 0) ?? true;
 
-  return (
-    <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <header style={{ background: '#ffffff', borderBottom: '1px solid var(--border)', padding: '0.85rem 2rem' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-            <Link href="/" style={{ fontWeight: 800, fontSize: '1.2rem', color: 'var(--text)', textDecoration: 'none' }}>
-              Capital Humano
-            </Link>
-            {ingreso && (
-              <>
-                <span style={{ fontSize: '0.92rem', color: 'var(--muted)' }}>
-                  Está siendo evaluado para: <strong>{ingreso.puesto} - {ingreso.empresa}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={cerrarSesionCandidato}
-                  style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.88rem', color: 'var(--text)' }}
-                >
-                  Cerrar cuestionario
-                </button>
-              </>
-            )}
-          </div>
+  const aviso = errorGeneral && (
+    <div className={styles.aviso} role="alert">
+      {errorGeneral}
+    </div>
+  );
 
-          {ingreso && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', fontSize: '0.92rem' }}>
-              <span>Bienvenido, <strong>{ingreso.nombreCandidato}</strong></span>
-              <button
-                type="button"
-                onClick={cerrarSesionCandidato}
-                style={{ background: 'none', border: 'none', textDecoration: 'underline', cursor: 'pointer', color: 'var(--text)' }}
-              >
-                Cerrar sesión
-              </button>
-            </div>
-          )}
+  if (paso === 'INGRESO') {
+    return (
+      <main className={styles.pantallaIngreso}>
+        <section className={styles.tarjeta}>
+          <p className={styles.marca}>CAPIT@L HUMANO</p>
+          <h1>Ingreso al cuestionario</h1>
+
+          <nav className={styles.pestanias} aria-label="Tipo de acceso">
+            <Link className={styles.pestania} href="/login">
+              Ingresar como usuario
+            </Link>
+            <span className={`${styles.pestania} ${styles.pestaniaActiva}`} aria-current="page">
+              Realizar cuestionario
+            </span>
+          </nav>
+
+          {aviso}
+
+          <form onSubmit={handleIngresar}>
+            <label className={styles.campo}>
+              Tipo de documento
+              <select className={styles.entrada} value={tipoDocumento} onChange={(e) => setTipoDocumento(e.target.value as TipoDocumento)}>
+                <option value="DNI">DNI</option>
+                <option value="LE">LE</option>
+                <option value="LC">LC</option>
+                <option value="PP">PP</option>
+              </select>
+            </label>
+            <label className={styles.campo}>
+              Número de documento
+              <input className={styles.entrada} type="text" required value={nroDocumento} onChange={(e) => setNroDocumento(e.target.value)} />
+            </label>
+            <label className={styles.campo}>
+              Clave de ingreso
+              <input className={styles.entrada} type="password" required value={claveIngreso} onChange={(e) => setClaveIngreso(e.target.value)} />
+            </label>
+            <button type="submit" className={`${styles.boton} ${styles.botonAncho}`} disabled={cargando}>
+              {cargando ? 'Ingresando...' : 'Aceptar'}
+            </button>
+          </form>
+        </section>
+      </main>
+    );
+  }
+
+  return (
+    <div className={styles.pantalla}>
+      <header className={styles.barra}>
+        <div className={styles.marcaBarra}>
+          <span className={styles.logo} aria-hidden="true">CH</span>
+          <span>
+            <strong>Capit@l Humano</strong>
+            {ingreso && (
+              <small>
+                Está siendo evaluado para: {ingreso.puesto} - {ingreso.empresa}
+              </small>
+            )}
+          </span>
         </div>
+
+        {ingreso && (
+          <div className={styles.datosCandidato}>
+            <span>
+              Bienvenido, <strong>{ingreso.nombreCandidato}</strong>
+            </span>
+            <button type="button" className={styles.enlaceBarra} onClick={cerrarSesionCandidato}>
+              Cerrar cuestionario
+            </button>
+          </div>
+        )}
       </header>
 
-      <main style={{ maxWidth: 860, width: '100%', margin: '2rem auto', padding: '0 1rem', flex: 1 }}>
-        {errorGeneral && (
-          <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', border: '1px solid #fecaca', padding: '0.85rem 1rem', borderRadius: 6, marginBottom: '1rem' }}>
-            {errorGeneral}
-          </div>
-        )}
-
-        {paso === 'INGRESO' && (
-          <div className="card" style={{ maxWidth: 440, margin: '2rem auto' }}>
-            <h2 style={{ marginTop: 0 }}>Ingreso al Cuestionario</h2>
-            <form onSubmit={handleIngresar}>
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Tipo de Documento</label>
-                <select className="select" value={tipoDocumento} onChange={(e) => setTipoDocumento(e.target.value as TipoDocumento)}>
-                  <option value="DNI">DNI</option>
-                  <option value="LE">LE</option>
-                  <option value="LC">LC</option>
-                  <option value="PP">PP</option>
-                </select>
-              </div>
-              <div style={{ marginBottom: '1rem' }}>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Número de Documento</label>
-                <input className="input" type="text" required value={nroDocumento} onChange={(e) => setNroDocumento(e.target.value)} />
-              </div>
-              <div style={{ marginBottom: '1.25rem' }}>
-                <label style={{ display: 'block', fontWeight: 600, marginBottom: 4 }}>Clave de Ingreso</label>
-                <input className="input" type="password" required value={claveIngreso} onChange={(e) => setClaveIngreso(e.target.value)} />
-              </div>
-              <button type="submit" className="btn btn-dark" style={{ width: '100%' }} disabled={cargando}>
-                {cargando ? 'Ingresando...' : 'Aceptar'}
-              </button>
-            </form>
-          </div>
-        )}
+      <main className={styles.content}>
+        {aviso}
 
         {paso === 'INSTRUCCIONES' && ingreso && (
-          <div className="card">
-            <h2 style={{ marginTop: 0 }}>Cuestionario - Instrucciones</h2>
-            <p style={{ whiteSpace: 'pre-line', color: '#374151', marginBottom: '2rem' }}>
+          <div className={styles.panel}>
+            <h2>Cuestionario - Instrucciones</h2>
+            <p className={styles.instrucciones}>
               {ingreso.instrucciones ||
                 `Duración total: ${ingreso.duracionEnMinutos} minutos. Lea atentamente cada pregunta y seleccione la opción u opciones que considere correctas antes de presionar Siguiente.`}
             </p>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
-              <button type="button" className="btn btn-outline" onClick={cerrarSesionCandidato} disabled={cargando}>
+            <div className={styles.acciones}>
+              <button type="button" className={styles.botonSecundario} onClick={cerrarSesionCandidato} disabled={cargando}>
                 Cancelar
               </button>
-              <button type="button" className="btn btn-dark" onClick={handleIniciar} disabled={cargando}>
+              <button type="button" className={styles.boton} onClick={handleIniciar} disabled={cargando}>
                 {cargando ? 'Iniciando...' : 'Aceptar'}
               </button>
             </div>
@@ -308,13 +316,13 @@ export default function CompletarCuestionarioPage() {
 
         {paso === 'BLOQUE' && bloque && (
           <form onSubmit={handleSiguienteBloque}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-              <h2 style={{ margin: 0, fontSize: '1.25rem' }}>
-                Bloque {bloque.nroBloque} de {bloque.totalBloques}:
+            <div className={styles.encabezadoBloque}>
+              <h2>
+                Bloque {bloque.nroBloque} de {bloque.totalBloques}
               </h2>
               {segundosRestantes !== null && (
-                <div style={{ fontWeight: 700, fontSize: '1.05rem', color: segundosRestantes === 0 ? 'var(--danger)' : 'var(--text)' }}>
-                  Temporizador: {formatearTiempo(segundosRestantes)}
+                <div className={`${styles.temporizador} ${segundosRestantes === 0 ? styles.temporizadorAgotado : ''}`}>
+                  Tiempo restante: {formatearTiempo(segundosRestantes)}
                 </div>
               )}
             </div>
@@ -328,45 +336,41 @@ export default function CompletarCuestionarioPage() {
                 const falta = preguntasFaltantes[pregunta.idItemPregunta];
 
                 return (
-                  <div key={pregunta.idItemPregunta} style={{ marginBottom: '1.75rem' }}>
-                    <p style={{ fontWeight: 600, marginBottom: '0.35rem' }}>
+                  <div
+                    key={pregunta.idItemPregunta}
+                    role="group"
+                    aria-labelledby={`texto-preg-${pregunta.idItemPregunta}`}
+                    className={`${styles.pregunta} ${falta ? styles.preguntaFaltante : ''}`}
+                  >
+                    <p id={`texto-preg-${pregunta.idItemPregunta}`} className={styles.textoPregunta}>
                       {idx + 1}. {pregunta.texto}
                     </p>
-                    {pregunta.descripcion && (
-                      <p style={{ color: 'var(--muted)', fontSize: '0.88rem', marginTop: 0 }}>{pregunta.descripcion}</p>
-                    )}
+                    {pregunta.descripcion && <p className={styles.descripcionPregunta}>{pregunta.descripcion}</p>}
 
-                    {falta && (
-                      <div className="error-text" style={{ marginBottom: '0.5rem' }}>
-                        Debe seleccionar su respuesta
-                      </div>
-                    )}
+                    {falta && <p className={styles.errorCampo}>Debe seleccionar su respuesta</p>}
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', paddingLeft: '0.5rem' }}>
+                    <div className={styles.opciones}>
                       {pregunta.opciones
                         .slice()
                         .sort((a, b) => a.ordenVisualizacion - b.ordenVisualizacion)
-                        .map((op) => {
-                          const checked = seleccionadas.includes(op.idItemOpcion);
-                          return (
-                            <label key={op.idItemOpcion} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', cursor: 'pointer' }}>
-                              <input
-                                type={esMultiple ? 'checkbox' : 'radio'}
-                                name={`preg-${pregunta.idItemPregunta}`}
-                                checked={checked}
-                                onChange={() => toggleOpcion(pregunta.idItemPregunta, op.idItemOpcion, esMultiple)}
-                              />
-                              <span>{op.texto}</span>
-                            </label>
-                          );
-                        })}
+                        .map((op) => (
+                          <label key={op.idItemOpcion} className={styles.opcion}>
+                            <input
+                              type={esMultiple ? 'checkbox' : 'radio'}
+                              name={`preg-${pregunta.idItemPregunta}`}
+                              checked={seleccionadas.includes(op.idItemOpcion)}
+                              onChange={() => toggleOpcion(pregunta.idItemPregunta, op.idItemOpcion, esMultiple)}
+                            />
+                            <span>{op.texto}</span>
+                          </label>
+                        ))}
                     </div>
                   </div>
                 );
               })}
 
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
-              <button type="submit" className="btn btn-dark" disabled={cargando}>
+            <div className={styles.accionesDerecha}>
+              <button type="submit" className={styles.boton} disabled={cargando}>
                 {cargando ? 'Procesando...' : 'Siguiente'}
               </button>
             </div>
@@ -374,18 +378,18 @@ export default function CompletarCuestionarioPage() {
         )}
 
         {paso === 'RESULTADO' && resultado && (
-          <div className="card">
-            <h2 style={{ marginTop: 0 }}>Resumen del Cuestionario ({resultado.estado})</h2>
+          <div className={styles.panel}>
+            <h2>Resumen del cuestionario ({resultado.estado})</h2>
             {resultado.puntajeTotal !== null && resultado.puntajeTotal !== undefined && (
-              <p style={{ fontSize: '1.1rem' }}>
-                <strong>Puntaje Total:</strong> {resultado.puntajeTotal.toFixed(2)}
+              <p className={styles.puntajeTotal}>
+                <strong>Puntaje total:</strong> {resultado.puntajeTotal.toFixed(2)}
               </p>
             )}
             {resultado.competencias?.map((c) => (
-              <div key={c.competencia} style={{ borderTop: '1px solid var(--border)', paddingTop: '0.75rem', marginTop: '0.75rem' }}>
+              <div key={c.competencia} className={styles.competencia}>
                 <strong>{c.competencia}:</strong> {c.puntaje?.toFixed(2) ?? '-'}
                 {c.factores?.length > 0 && (
-                  <ul style={{ margin: '0.35rem 0 0', color: 'var(--muted)' }}>
+                  <ul>
                     {c.factores.map((f) => (
                       <li key={f.factor}>
                         {f.factor}: {f.puntaje?.toFixed(2) ?? '-'}
@@ -395,22 +399,23 @@ export default function CompletarCuestionarioPage() {
                 )}
               </div>
             ))}
-            <button type="button" className="btn btn-dark" style={{ marginTop: '1.5rem' }} onClick={cerrarSesionCandidato}>
-              Salir
-            </button>
+            <div className={styles.accionesDerecha}>
+              <button type="button" className={styles.boton} onClick={cerrarSesionCandidato}>
+                Salir
+              </button>
+            </div>
           </div>
         )}
       </main>
 
       {modalExito && (
-        <div className="modal-backdrop">
-          <div className="modal-box" style={{ textAlign: 'center' }}>
-            <p style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '1.5rem' }}>
-              Cuestionario completado con exito
-            </p>
+        <div className={styles.fondoModal}>
+          <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="titulo-modal-exito">
+            <h2 id="titulo-modal-exito">Cuestionario completado con exito</h2>
+            <p>Tus respuestas quedaron registradas.</p>
             <button
               type="button"
-              className="btn btn-dark"
+              className={styles.boton}
               onClick={() => {
                 setModalExito(false);
                 setPaso('RESULTADO');
@@ -423,22 +428,13 @@ export default function CompletarCuestionarioPage() {
       )}
 
       {modalTiempoAgotado && (
-        <div className="modal-backdrop">
-          <div className="modal-box" style={{ textAlign: 'center' }}>
-            <p style={{ fontSize: '1.05rem', fontWeight: 600, marginBottom: '0.5rem' }}>
-              {sinNingunaRespuestaEnBloque
-                ? 'Tiempo para completar cuestionario agotado.'
-                : 'Tiempo para completar cuestionario agotado'}
-            </p>
-            {sinNingunaRespuestaEnBloque && (
-              <p style={{ color: 'var(--muted)', marginTop: 0, marginBottom: '1.5rem' }}>
-                No ha proporcionado ninguna respuesta.
-              </p>
-            )}
+        <div className={styles.fondoModal}>
+          <div className={styles.modal} role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-tiempo">
+            <h2 id="titulo-modal-tiempo">Tiempo para completar cuestionario agotado</h2>
+            {sinNingunaRespuestaEnBloque && <p>No ha proporcionado ninguna respuesta.</p>}
             <button
               type="button"
-              className="btn btn-dark"
-              style={{ marginTop: sinNingunaRespuestaEnBloque ? 0 : '1rem' }}
+              className={styles.boton}
               onClick={async () => {
                 setModalTiempoAgotado(false);
                 if (ingreso) {

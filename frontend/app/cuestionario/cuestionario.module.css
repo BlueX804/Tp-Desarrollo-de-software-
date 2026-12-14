@@ -1,0 +1,69 @@
+.pantalla { min-height: 100vh; display: flex; flex-direction: column; background: #f4f6f9; color: #202a3b; font-family: Arial, Helvetica, sans-serif; }
+
+/* Ingreso: misma tarjeta que el login (CU 01) */
+.pantallaIngreso { min-height: 100vh; display: grid; place-items: center; padding: 20px; box-sizing: border-box; background: #173b5e; font-family: Arial, Helvetica, sans-serif; }
+.tarjeta { box-sizing: border-box; width: min(420px, 100%); padding: 32px; border-radius: 12px; background: #fff; box-shadow: 0 18px 60px rgb(0 0 0 / 30%); }
+.marca { margin: 0 0 4px; color: #208e88; font-size: 11px; font-weight: 700; letter-spacing: .12em; }
+.tarjeta h1 { margin: 0 0 20px; color: #1d2d42; font-size: 24px; letter-spacing: -.02em; }
+.pestanias { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 20px; }
+.pestania { min-height: 38px; display: grid; place-items: center; box-sizing: border-box; border: 1px solid #d7e1ea; border-radius: 6px; background: #f5f8fb; color: #354b62; font-size: 12px; font-weight: 700; text-decoration: none; }
+.pestaniaActiva { border-color: #197f7c; background: #197f7c; color: #fff; }
+
+/* Barra superior del candidato */
+.barra { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; padding: 14px 32px; border-bottom: 1px solid #e1e7ee; background: #fff; }
+.marcaBarra { display: flex; align-items: center; gap: 11px; color: #1d2d42; }
+.marcaBarra strong, .marcaBarra small { display: block; }
+.marcaBarra strong { font-size: 15px; }
+.marcaBarra small { margin-top: 3px; color: #778397; font-size: 11px; }
+.logo { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: #27a6a1; color: #fff; font-size: 14px; font-weight: 700; }
+.datosCandidato { display: flex; align-items: center; gap: 16px; color: #43536a; font-size: 12px; }
+.enlaceBarra { padding: 0; border: 0; background: none; color: #187c77; font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+
+.content { box-sizing: border-box; width: min(860px, 100%); margin: 0 auto; padding: 38px 22px; flex: 1; }
+.panel { box-sizing: border-box; padding: 28px; border: 1px solid #e1e7ee; border-radius: 8px; background: #fff; box-shadow: 0 2px 7px rgb(23 45 72 / 4%); }
+.panel h2 { margin: 0 0 16px; color: #1d2d42; font-size: 22px; letter-spacing: -.02em; }
+.instrucciones { margin: 0 0 26px; color: #43536a; font-size: 14px; line-height: 1.6; white-space: pre-line; }
+
+.campo { display: grid; gap: 6px; margin-bottom: 16px; color: #3a4a60; font-size: 12px; font-weight: 700; }
+.entrada { box-sizing: border-box; width: 100%; min-height: 40px; padding: 0 11px; border: 1px solid #cfd8e2; border-radius: 6px; background: #fff; color: #202a3b; font: inherit; font-size: 14px; font-weight: 400; }
+.entrada:focus { outline: 2px solid #27a6a1; outline-offset: 1px; }
+
+.boton { min-height: 42px; padding: 0 22px; border: 1px solid #197f7c; border-radius: 6px; background: #197f7c; color: #fff; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.boton:hover:not(:disabled) { background: #146c69; }
+.botonAncho { width: 100%; }
+.botonSecundario { min-height: 42px; padding: 0 22px; border: 1px solid #d7e1ea; border-radius: 6px; background: #f5f8fb; color: #354b62; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.botonSecundario:hover:not(:disabled) { background: #eaf1f6; }
+.boton:disabled, .botonSecundario:disabled { opacity: .55; cursor: not-allowed; }
+.acciones { display: flex; justify-content: center; gap: 14px; }
+.accionesDerecha { display: flex; justify-content: flex-end; margin-top: 8px; }
+
+.aviso { margin: 0 0 16px; padding: 12px 14px; border: 1px solid #efc0bc; border-radius: 6px; background: #fff4f3; color: #9c2f26; font-size: 13px; }
+
+.encabezadoBloque { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.encabezadoBloque h2 { margin: 0; color: #1d2d42; font-size: 20px; }
+.temporizador { padding: 7px 12px; border-radius: 6px; background: #f0f8f7; color: #187c77; font-size: 14px; font-weight: 700; }
+.temporizadorAgotado { background: #fff4f3; color: #9c2f26; }
+
+.pregunta { margin-bottom: 16px; padding: 20px 22px; border: 1px solid #e1e7ee; border-radius: 8px; background: #fff; }
+.preguntaFaltante { border-color: #efc0bc; }
+.textoPregunta { margin: 0 0 6px; color: #1d2d42; font-size: 14px; font-weight: 700; }
+.descripcionPregunta { margin: 0 0 10px; color: #778397; font-size: 12px; }
+.errorCampo { margin: 0 0 8px; color: #c0392b; font-size: 12px; font-weight: 700; }
+.opciones { display: grid; gap: 8px; margin-top: 10px; }
+.opcion { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid #edf0f4; border-radius: 6px; color: #43536a; font-size: 13px; cursor: pointer; }
+.opcion:hover { background: #f7f9fb; }
+.opcion input { accent-color: #197f7c; }
+
+.puntajeTotal { margin: 0 0 16px; color: #1d2d42; font-size: 16px; }
+.competencia { margin-top: 12px; padding-top: 12px; border-top: 1px solid #edf0f4; color: #43536a; font-size: 13px; }
+.competencia ul { margin: 6px 0 0; color: #778397; }
+
+.fondoModal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 16px; background: rgb(15 31 48 / 55%); }
+.modal { box-sizing: border-box; width: min(440px, 100%); padding: 28px; border-radius: 10px; background: #fff; box-shadow: 0 18px 60px rgb(15 31 48 / 25%); text-align: center; }
+.modal h2 { margin: 0 0 8px; color: #1d2d42; font-size: 18px; }
+.modal p { margin: 0 0 18px; color: #43536a; font-size: 13px; }
+
+@media (max-width: 700px) {
+  .barra { padding: 12px 18px; }
+  .panel { padding: 20px; }
+}

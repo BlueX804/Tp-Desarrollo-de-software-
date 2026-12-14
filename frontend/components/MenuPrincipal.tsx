@@ -13,8 +13,8 @@ type EnlaceMenu = { href: string; etiqueta: string };
 const ENLACES_EVALUACIONES: EnlaceMenu[] = [
   { href: "/candidatos", etiqueta: "Ver candidatos" },
   { href: "/candidatos/importar", etiqueta: "Importar candidatos" },
-  { href: "/evaluaciones/nueva", etiqueta: "Evaluar candidato" },
-  { href: "/cuestionarios", etiqueta: "Completar cuestionario" },
+  { href: "/evaluaciones", etiqueta: "Evaluar candidatos" },
+  { href: "/cuestionario", etiqueta: "Completar cuestionario" },
 ];
 
 const ENLACES_PARAMETROS: EnlaceMenu[] = [
@@ -40,7 +40,7 @@ function rutaActiva(activePath: string | undefined, href: string) {
 function areaActiva(activePath: string | undefined): AreaCasoEnProceso | undefined {
   if (!activePath) return undefined;
   if (activePath.startsWith("/candidatos")) return "evaluaciones";
-  if (activePath.startsWith("/evaluaciones") || activePath.startsWith("/cuestionarios")) return "evaluaciones";
+  if (activePath.startsWith("/evaluaciones") || activePath.startsWith("/cuestionario")) return "evaluaciones";
   if (activePath === "/puestos/nuevo" || activePath === "/competencias/nueva" || activePath === "/factores/nuevo" || activePath.startsWith("/preguntas")) return "parametros";
 
   const caso = CASOS_EN_PROCESO.find((item) =>

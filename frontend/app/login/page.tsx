@@ -1,8 +1,9 @@
 "use client";
 
 // CU 01 — Autenticar usuario (consultor). El acceso del candidato ("Realizar cuestionario")
-// depende de CU 26 y todavía no tiene endpoint: la pestaña queda deshabilitada.
+// lleva a la pantalla del CU 26 (/cuestionario).
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { emitirAlertaSonora } from "@/lib/alertaSonora";
@@ -69,9 +70,9 @@ export default function LoginPage() {
           <button type="button" className={`${styles.pestania} ${styles.pestaniaActiva}`} aria-pressed="true">
             Ingresar como usuario
           </button>
-          <button type="button" className={styles.pestania} disabled title="Disponible con el CU 26 (Completar cuestionario)">
+          <Link className={styles.pestania} href="/cuestionario">
             Realizar cuestionario
-          </button>
+          </Link>
         </div>
 
         {error && (
